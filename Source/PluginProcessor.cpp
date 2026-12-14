@@ -52,7 +52,6 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
     const float length = parameters.getRawParameterValue("length")->load();
     const float level = parameters.getRawParameterValue("level")->load();
 
-    juce::AudioPlayHead::PositionInfo pos;
     double bpm = 120.0;
     if (auto* ph = getPlayHead())
         if (auto position = ph->getPosition())
@@ -60,7 +59,16 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
                 bpm = *hostBpm;
 
     const double stepHz = juce::jlimit(0.1, 40.0, bpm / 60.0 * rate / 4.0);
-    const double inc = juce::MathConstants<double>::twoPi / sr;
+    for (const auto metadata : midi)
+    {
+        const auto message = metadata.getMessage();
+        if (message.isNoteOn())
+        {
+            heldNote = (float) message.getNoteNumber();
+            envelope = juce::jmax(envelope, message.getFloatVelocity());
+        }
+    }
+
     const float filterCoeff = 1.0f - std::exp(-juce::MathConstants<float>::twoPi * juce::jlimit(20.0f, 18000.0f, cutoff) / (float) sr);
 
     for (int i = 0; i < n; ++i)
@@ -95,7 +103,6 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         outL[i] = sample;
         if (outR) outR[i] = sample;
     }
-    midi.clear();
 }
 
 void SkiftverkAudioProcessor::getStateInformation(juce::MemoryBlock& dest)
