@@ -19,8 +19,9 @@ Matte black instrument face, dark walnut side cheeks, warm amber/orange indicato
 1. Install Xcode Command Line Tools: `xcode-select --install`
 2. Install CMake: `brew install cmake`
 3. Clone/download this repository.
-4. In Finder, right-click `SKIFTVERK_Install_Intel.command`, choose Open if macOS blocks it.
-5. The script configures, builds, verifies x86_64 and copies the VST3 to `~/Library/Audio/Plug-Ins/VST3/`.
+4. Make the scripts executable once in Terminal: `chmod +x SKIFTVERK_Install_Intel.command SKIFTVERK_Build_Intel.command`.
+5. In Finder, double-click `SKIFTVERK_Install_Intel.command` (or right-click and choose Open if macOS blocks it).
+6. The script configures, builds, verifies x86_64 and copies the VST3 to `~/Library/Audio/Plug-Ins/VST3/`.
 
 On Apple Silicon, run Terminal under Rosetta to produce the Intel binary. Bitwig must also run under Rosetta to load an Intel-only VST3.
 
