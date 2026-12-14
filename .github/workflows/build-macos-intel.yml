@@ -1,0 +1,71 @@
+name: SKIFTVERK macOS Intel VST3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CMakeLists.txt'
+      - 'Source/**'
+      - '.github/workflows/build-macos-intel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skiftverk-intel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-intel:
+    name: Build x86_64 VST3
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          brew update
+          brew install cmake ninja
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target SKIFTVERK_VST3 -j 3
+
+      - name: Verify Intel architecture and bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLUGIN="$(find build -type d -name 'SKIFTVERK.vst3' -print -quit)"
+          test -n "$PLUGIN"
+          test -d "$PLUGIN/Contents"
+          BIN="$(find "$PLUGIN/Contents" -type f -perm -111 -print -quit)"
+          test -n "$BIN"
+          file "$BIN"
+          lipo -verify_arch x86_64 "$BIN"
+          echo "Verified Intel x86_64 VST3: $PLUGIN"
+          mkdir -p dist
+          ditto "$PLUGIN" "dist/SKIFTVERK.vst3"
+
+      - name: Package installer scripts
+        run: |
+          mkdir -p dist
+          cp SKIFTVERK_Install_Intel.command SKIFTVERK_Build_Intel.command README.md dist/
+
+      - name: Upload VST3 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKIFTVERK-macOS-Intel-VST3
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
