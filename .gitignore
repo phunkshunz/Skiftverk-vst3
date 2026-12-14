@@ -1,0 +1,10 @@
+# JUCE / CMake
+/build/
+/cmake-build-*/
+/DerivedData/
+*.vst3
+*.component
+*.a
+*.dylib
+.DS_Store
+*.xcuserstate
