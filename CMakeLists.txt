@@ -41,3 +41,5 @@ target_link_libraries(SKIFTVERK PRIVATE
   PUBLIC juce::juce_recommended_config_flags
          juce::juce_recommended_lto_flags
          juce::juce_recommended_warning_flags)
+
+# CI: macOS Intel x86_64 VST3 validation is handled by .github/workflows/build-macos-intel.yml
