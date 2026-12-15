@@ -391,7 +391,7 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       if (auto pos = ph->getPosition()) {
         playing = pos->getIsPlaying();
         if (auto tempo = pos->getBpm())
-          bpm = *tempo;
+          bpm = std::isfinite(*tempo) ? juce::jlimit(1., 999., *tempo) : 120.;
         if (auto beat = pos->getPpqPosition()) {
           ppq = *beat;
           aligned = std::isfinite(ppq);
@@ -405,8 +405,8 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
     remaining = 0;
   };
   const double ratio = p.rate * p.multiply / p.divide;
-  const bool jump = aligned && std::abs(ppq - expected) > .001;
-  if (n && (wasPlaying && !playing || jump || !p.send && note >= 0))
+  const bool jump = playing && aligned && std::abs(ppq - expected) > .001;
+  if (n && ((wasPlaying && !playing) || jump || (!p.send && note >= 0)))
     stop(0);
   if (p.seed != lastSeed || p.reset != resetEdge || p.reseed != reseedEdge ||
       jump || (playing && !wasPlaying)) {
@@ -431,14 +431,14 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
     reseedEdge = p.reseed;
   }
   auto restore = pending.exchange(0);
-  if (restore) {
-    engine.reg.bits = restore;
+  if (restore & 0x80000000u) {
+    engine.reg.bits = restore & 0x7fffffffu;
     engine.reg.pos = pendingPos.load();
     engine.reg.random = pendingRand.load();
     engine.reg.start = pendingStart.load();
   }
   wasPlaying = playing;
-  expected = ppq + n * bpm / (60 * engine.sr);
+  expected = ppq + (playing ? n * bpm / (60 * engine.sr) : 0);
   float meter = 0;
   auto it = midi.begin();
   for (int i = 0; i < n; ++i) {
@@ -476,9 +476,12 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       stop(i);
       engine.reg.advance(p);
       auto &reg = engine.reg;
-      if ((!p.restBit || reg.bit(p.restBit)) && reg.rand01() < p.chance) {
+      if ((!p.restBit || reg.bit(p.restBit)) &&
+          reg.random / 4294967296.0 < p.chance) {
         const int pitch = reg.note(p);
-        float velocity = reg.bit(1 + (reg.pos % int(p.length)) % 31) ? 1.f : 1 - p.accent * .85f;
+        float velocity = reg.bit(1 + (reg.pos % int(p.length)) % 31)
+                             ? 1.f
+                             : 1 - p.accent * .85f;
         engine.trigger(pitch, velocity, p);
         remaining = std::max(
             1, int(engine.sr / hz * sk::clamp(p.gate + engine.mod[9], .01, 1)));
@@ -523,7 +526,8 @@ void SkiftverkAudioProcessor::setStateInformation(const void *data, int size) {
     pendingPos = juce::jlimit(0, 100000000, xml->getIntAttribute("position"));
     pendingRand = uint32_t(xml->getIntAttribute("rng", 1));
     pendingStart = uint32_t(xml->getIntAttribute("origin", 1));
-    pending = uint32_t(xml->getIntAttribute("register")) & 0x7fffffffu;
+    if (xml->hasAttribute("register"))
+      pending = uint32_t(xml->getIntAttribute("register")) | 0x80000000u;
   }
 }
 

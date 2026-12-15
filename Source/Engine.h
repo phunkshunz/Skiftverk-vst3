@@ -140,7 +140,7 @@ struct Engine {
   void trigger(int note, float v, const Controls &p) {
     pitch = note;
     velocity = v;
-    held = reg.rand01();
+    held = reg.random / 4294967296.;
     amp.on(p.retrigger);
     env.on(p.retrigger);
   }
