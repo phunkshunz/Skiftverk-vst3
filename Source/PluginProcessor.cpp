@@ -23,12 +23,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout SkiftverkAudioProcessor::cre
     return {p.begin(), p.end()};
 }
 
-void SkiftverkAudioProcessor::prepareToPlay(double sampleRate, int)
+void SkiftverkAudioProcessor::prepareToPlay(double sampleRate, int maxBlock)
 {
     sr = sampleRate;
     phaseA = phaseB = clockPhase = 0.0;
     filterState = envelope = 0.0f;
     gateSamples = 0;
+    filter2 = dcIn = dcOut = 0;
+    smoothCutoff.reset(sr * 4, 0.02); smoothCutoff.setCurrentAndTargetValue(parameters.getRawParameterValue("cutoff")->load());
+    smoothLevel.reset(sr, 0.02); smoothLevel.setCurrentAndTargetValue(0);
+    juce::ignoreUnused(maxBlock); decim1 = decim2 = decim3 = decim4 = 0;
+    setLatencySamples(0);
 }
 
 bool SkiftverkAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -69,7 +74,8 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         }
     }
 
-    const float filterCoeff = 1.0f - std::exp(-juce::MathConstants<float>::twoPi * juce::jlimit(20.0f, 18000.0f, cutoff) / (float) sr);
+    smoothCutoff.setTargetValue(cutoff); smoothLevel.setTargetValue(level);
+    const auto blep = [](double t, double dt) { if (t < dt) { t /= dt; return 2*t-t*t-1; } if (t > 1-dt) { t=(t-1)/dt; return t*t+2*t+1; } return 0.0; };
 
     for (int i = 0; i < n; ++i)
     {
@@ -86,20 +92,26 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juc
         }
 
         const double hz = juce::MidiMessage::getMidiNoteInHertz((int) juce::jlimit(0.0f, 127.0f, heldNote));
-        const double freqA = hz;
-        const double freqB = hz * 1.498307;
-        phaseA += juce::jlimit(0.0, 0.45, freqA / sr);
-        phaseB += juce::jlimit(0.0, 0.45, freqB / sr);
-        if (phaseA >= 1.0) phaseA -= 1.0;
-        if (phaseB >= 1.0) phaseB -= 1.0;
-        const float sawA = (float) (2.0 * phaseA - 1.0);
-        const float sawB = (float) (2.0 * phaseB - 1.0);
-        const float osc = (sawA * (1.0f - mix) + sawB * mix) + std::sin((float) (phaseB * juce::MathConstants<double>::twoPi)) * fm * sawA;
-        const float driven = std::tanh(osc * (1.0f + drive * 12.0f));
-        filterState += filterCoeff * (driven - filterState);
-        const float sat = std::tanh(filterState * (1.0f + resonance * 8.0f));
-        envelope *= 0.99996f;
-        const float sample = sat * envelope * level * 0.22f;
+        const double da = juce::jlimit(0.000001, 0.45, hz / (sr*4)), db = juce::jlimit(0.000001, 0.45, hz*1.498307 / (sr*4));
+        for (int sub=0; sub<4; ++sub)
+        {
+            phaseA += da; phaseA -= std::floor(phaseA);
+            phaseB += db; phaseB -= std::floor(phaseB);
+            const float a = float(2*phaseA-1-blep(phaseA,da));
+            const float b = float(2*phaseB-1-blep(phaseB,db));
+            const float x = a*(1-mix)+b*mix + fm*a*std::sin(float(phaseB*juce::MathConstants<double>::twoPi));
+            const float g = 1-std::exp(-juce::MathConstants<float>::twoPi*juce::jlimit(20.f,float(sr*.42),smoothCutoff.getNextValue())/float(sr*4));
+            const float input = std::tanh(x*(1+drive*8)-resonance*3.5f*filter2);
+            filterState += g*(input-std::tanh(filterState));
+            filter2 += g*(std::tanh(filterState)-std::tanh(filter2));
+            const float y = std::tanh(filter2*1.5f);
+            decim1 += .45f*(y-decim1); decim2 += .45f*(decim1-decim2);
+            decim3 += .45f*(decim2-decim3); decim4 += .45f*(decim3-decim4);
+        }
+        envelope *= std::exp(-1.0f/float(sr*.35));
+        const float raw = decim4*envelope*smoothLevel.getNextValue()*.65f;
+        const float sample = raw-dcIn+0.995f*dcOut;
+        dcIn=raw; dcOut=sample;
         outL[i] = sample;
         if (outR) outR[i] = sample;
     }

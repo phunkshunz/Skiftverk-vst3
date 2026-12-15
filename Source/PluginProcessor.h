@@ -33,7 +33,9 @@ public:
 private:
     double sr = 44100.0;
     double phaseA = 0.0, phaseB = 0.0;
-    float filterState = 0.0f;
+    float filterState = 0.0f, filter2 = 0.0f, dcIn = 0.0f, dcOut = 0.0f;
+    juce::SmoothedValue<float> smoothCutoff, smoothLevel;
+    float decim1 = 0, decim2 = 0, decim3 = 0, decim4 = 0;
     float heldNote = 48.0f;
     float envelope = 0.0f;
     int gateSamples = 0;

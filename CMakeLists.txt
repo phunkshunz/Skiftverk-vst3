@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
-project(SKIFTVERK VERSION 0.1.0 LANGUAGES CXX)
+set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Universal macOS")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "Minimum macOS")
+project(SKIFTVERK VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE STRING "Intel macOS architecture" FORCE)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version" FORCE)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -28,6 +28,7 @@ juce_add_plugin(SKIFTVERK
   EDITOR_WANTS_KEYBOARD_FOCUS TRUE
   COPY_PLUGIN_AFTER_BUILD FALSE)
 
+juce_generate_juce_header(SKIFTVERK)
 target_sources(SKIFTVERK PRIVATE
   Source/PluginProcessor.cpp
   Source/PluginEditor.cpp)

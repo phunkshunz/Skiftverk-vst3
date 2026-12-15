@@ -1,4 +1,4 @@
-name: SKIFTVERK macOS Intel VST3
+name: SKIFTVERK macOS Universal VST3
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   build-intel:
-    name: Build x86_64 VST3
+    name: Build Universal VST3
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
@@ -36,8 +36,8 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+            '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
 
       - name: Build VST3
         run: cmake --build build --config Release --target SKIFTVERK_VST3 -j 3
@@ -52,7 +52,7 @@ jobs:
           BIN="$(find "$PLUGIN/Contents" -type f -perm -111 -print -quit)"
           test -n "$BIN"
           file "$BIN"
-          lipo -verify_arch x86_64 "$BIN"
+          lipo -verify_arch x86_64 arm64 "$PLUGIN/Contents/MacOS/SKIFTVERK"
           echo "Verified Intel x86_64 VST3: $PLUGIN"
           mkdir -p dist
           ditto "$PLUGIN" "dist/SKIFTVERK.vst3"
@@ -60,12 +60,14 @@ jobs:
       - name: Package installer scripts
         run: |
           mkdir -p dist
-          cp SKIFTVERK_Install_Intel.command SKIFTVERK_Build_Intel.command README.md dist/
+          cp SKIFTVERK_Install_Intel.command README.md dist/
+          chmod +x dist/*.command
+          ditto -c -k --keepParent dist SKIFTVERK-macOS.zip
 
       - name: Upload VST3 build
         uses: actions/upload-artifact@v4
         with:
-          name: SKIFTVERK-macOS-Intel-VST3
-          path: dist/
+          name: SKIFTVERK-macOS-Universal-VST3
+          path: SKIFTVERK-macOS.zip
           if-no-files-found: error
           retention-days: 30
