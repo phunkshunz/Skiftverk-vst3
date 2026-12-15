@@ -47,7 +47,7 @@ void SkiftverkAudioProcessorEditor::paint(juce::Graphics& g)
         g.fillRoundedRectangle(x, 405.0f, 14.0f, 12.0f, 2.0f);
     }
     g.setColour(juce::Colour(0xff8d7861));
-    g.setFont(juce::Font("Avenir Next", 10.0f));
+    g.setFont(juce::Font(juce::FontOptions("Avenir Next", 10.0f, juce::Font::plain)));
     g.drawText("31-BIT REGISTER  •  ANALOG CHAOS ENGINE  •  HOST CLOCK", 65, 463, getWidth()-130, 18, juce::Justification::centred);
 }
 
