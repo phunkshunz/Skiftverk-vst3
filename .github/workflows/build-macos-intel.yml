@@ -1,73 +1,56 @@
-name: SKIFTVERK macOS Universal VST3
-
+name: SKIFTVERK Universal VST3
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - 'CMakeLists.txt'
-      - 'Source/**'
-      - '.github/workflows/build-macos-intel.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: skiftverk-intel-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: SKIFTVERK-macos
+  cancel-in-progress: false
 jobs:
-  build-intel:
-    name: Build Universal VST3
-    runs-on: macos-15-intel
+  mac:
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install build tools
+      - uses: actions/checkout@v4
+      - name: DSP tests
         run: |
-          brew update
-          brew install cmake ninja
-
-      - name: Configure
+          for f in tests/*.cpp; do
+            clang++ -std=c++17 -O2 "$f" -o "$RUNNER_TEMP/test"
+            "$RUNNER_TEMP/test"
+          done
+      - name: Compile
         run: |
-          cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
-
-      - name: Build VST3
-        run: cmake --build build --config Release --target SKIFTVERK_VST3 -j 3
-
-      - name: Verify Intel architecture and bundle
-        shell: bash
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64' -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build --target SKIFTVERK_VST3 --parallel 3
+      - name: Verify and package
         run: |
           set -euo pipefail
-          PLUGIN="$(find build -type d -name 'SKIFTVERK.vst3' -print -quit)"
-          test -n "$PLUGIN"
-          test -d "$PLUGIN/Contents"
-          BIN="$(find "$PLUGIN/Contents" -type f -perm -111 -print -quit)"
-          test -n "$BIN"
-          file "$BIN"
-          lipo -verify_arch x86_64 arm64 "$PLUGIN/Contents/MacOS/SKIFTVERK"
-          echo "Verified Intel x86_64 VST3: $PLUGIN"
-          mkdir -p dist
-          ditto "$PLUGIN" "dist/SKIFTVERK.vst3"
-
-      - name: Package installer scripts
-        run: |
-          mkdir -p dist
-          cp SKIFTVERK_Install_Intel.command README.md dist/
-          chmod +x dist/*.command
-          ditto -c -k --keepParent dist SKIFTVERK-macOS.zip
-
-      - name: Upload VST3 build
-        uses: actions/upload-artifact@v4
+          mkdir package
+          plugin="package/SKIFTVERK.vst3"
+          ditto "build/SKIFTVERK_artefacts/Release/VST3/SKIFTVERK.vst3" "$plugin"
+          bin="$plugin/Contents/MacOS/SKIFTVERK"
+          lipo -verify_arch x86_64 arm64 "$bin"
+          otool -arch all -l "$bin" | grep -E 'minos|LC_VERSION_MIN_MACOSX'
+          plutil -lint "$plugin/Contents/Info.plist"
+          codesign --force --deep --sign - "$plugin"
+          codesign --verify --strict --deep "$plugin"
+          cp Install_SKIFTVERK.command README.md MANUAL.md CHANGELOG.md REQUIREMENTS_MATRIX.md package/
+          chmod +x package/*.command
+          bash -n package/Install_SKIFTVERK.command
+          HOME="$RUNNER_TEMP/fixture" bash package/Install_SKIFTVERK.command
+          HOME="$RUNNER_TEMP/fixture" bash package/Install_SKIFTVERK.command
+          ditto -c -k --keepParent package SKIFTVERK-macOS.zip
+      - uses: actions/upload-artifact@v4
         with:
-          name: SKIFTVERK-macOS-Universal-VST3
+          name: SKIFTVERK-Universal
           path: SKIFTVERK-macOS.zip
           if-no-files-found: error
-          retention-days: 30
+      - name: Validate VST3
+        run: |
+          curl -fLsS https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip -o "$RUNNER_TEMP/pluginval.zip"
+          ditto -x -k "$RUNNER_TEMP/pluginval.zip" "$RUNNER_TEMP"
+          "$RUNNER_TEMP/pluginval.app/Contents/MacOS/pluginval" --strictness-level 5 --validate "$PWD/package/SKIFTVERK.vst3"
