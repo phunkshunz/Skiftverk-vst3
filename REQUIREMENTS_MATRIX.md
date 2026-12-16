@@ -34,18 +34,18 @@
 | Ljudkvalitet och DSP · Stabil funktion vid varierande bufferstorlekar. | Source/PluginProcessor.h:13 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
 | Ljudkvalitet och DSP · Sample accurate timing där det är relevant. | Source/PluginProcessor.h:13 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
 | Ljudkvalitet och DSP · Korrekt synkronisering mot DAW-tempo och transport. | Source/PluginProcessor.h:13 | Delvis | Källkodsgranskning | Ej funktionstestad | Behöver mätas och avlyssnas på målplattformen |
-| Grafiskt gränssnitt · Gränssnittet ska hålla samma professionella nivå som etablerade kommersiella plugins. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Genomarbetad visuell hierarki. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Läsbara texter. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Konsekventa kontroller och färger. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inga överlappande element. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inga funktioner som försvinner utanför pluginfönstret. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Skalbart gränssnitt. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Tydlig visuell återkoppling. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Välorganiserade arbetsytor och flikar. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Samtliga grafiska kontroller ska vara anslutna till fungerande implementationer. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Undvik generiska JUCE-standardgränssnitt. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
-| Grafiskt gränssnitt · Inspireras av referensprodukterna utan att kopiera deras logotyper, grafik eller varumärkesidentitet. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Gränssnittet ska hålla samma professionella nivå som etablerade kommersiella plugins. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Genomarbetad visuell hierarki. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Läsbara texter. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Konsekventa kontroller och färger. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inga överlappande element. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inga funktioner som försvinner utanför pluginfönstret. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Skalbart gränssnitt. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Tydlig visuell återkoppling. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Välorganiserade arbetsytor och flikar. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Samtliga grafiska kontroller ska vara anslutna till fungerande implementationer. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Undvik generiska JUCE-standardgränssnitt. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
+| Grafiskt gränssnitt · Inspireras av referensprodukterna utan att kopiera deras logotyper, grafik eller varumärkesidentitet. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Saknar visuell validering i värd |
 | Plattform och pluginformat · Native C++ och JUCE. | CMakeLists.txt:4 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | Plattform och pluginformat · Endast macOS VST3. | .github/workflows/build-macos-intel.yml:15 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | Plattform och pluginformat · Universal Binary: x86_64 och arm64. | .github/workflows/build-macos-intel.yml:36 | Byggkontroll | lipo | Se Verify and package | Se loggen för aktuell commit |
@@ -117,7 +117,7 @@
 | 1. Äkta shift-registermotor · Det får inte ersättas av en vanlig slumpgenerator eller en konventionell step sequencer. | Source/Engine.h:12 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
 | 1. Äkta shift-registermotor · Funktioner · 31-bitars register. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd för båda feedbacklägena och 16/31/64 | Bitwig ej provat |
 | 1. Äkta shift-registermotor · Funktioner · Individuella registerbitar. | Source/Engine.h:182 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 1. Äkta shift-registermotor · Funktioner · Visuell representation av registerstatus. | Source/PluginEditor.h:510 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 1. Äkta shift-registermotor · Funktioner · Visuell representation av registerstatus. | Source/PluginEditor.h:419 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 1. Äkta shift-registermotor · Funktioner · XOR-feedback. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd för båda feedbacklägena och 16/31/64 | Bitwig ej provat |
 | 1. Äkta shift-registermotor · Funktioner · XNOR-feedback. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd för båda feedbacklägena och 16/31/64 | Bitwig ej provat |
 | 1. Äkta shift-registermotor · Funktioner · Valbara feedback taps. | Source/Engine.h:33 | Delvis | Källkodsgranskning | Ej funktionstestad | Alla kombinationer är inte provade |
@@ -176,7 +176,7 @@
 | 3. MIDI och DAW-synkronisering · Synkronisering mot Bitwig-tempo. | Source/PluginProcessor.cpp:395 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 3. MIDI och DAW-synkronisering · Synkronisering mot DAW-transport. | Source/PluginProcessor.cpp:395 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 3. MIDI och DAW-synkronisering · Korrekt beteende vid start, stopp och ompositionering. | Source/PluginProcessor.cpp:395 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 3. MIDI och DAW-synkronisering · Återställning av registerstatus och sekvenser. | Source/PluginEditor.h:510 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 3. MIDI och DAW-synkronisering · Återställning av registerstatus och sekvenser. | Source/PluginEditor.h:419 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 4. VCO 1 och VCO 2 · Två avancerade analoginspirerade oscillatorer. | Source/Engine.h:78 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
 | 4. VCO 1 och VCO 2 · Varje oscillator ska stödja · Saw. | Source/Engine.h:80 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 4. VCO 1 och VCO 2 · Varje oscillator ska stödja · Square. | Source/Engine.h:80 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
@@ -266,34 +266,34 @@
 | 7. Modulation · Modulation ska stödja · Tydlig visuell återkoppling. | Source/Engine.h:182 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
 | 7. Modulation · Modulation ska stödja · Stabil och realtidssäker parameterhantering. | Source/Engine.h:182 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
 | 8. Presets och generativa mönster · Skapa ett omfattande bibliotek med presets och registerkonfigurationer. | Source/Engine.h:12 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Industrial Bass. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Acid. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Hypnotic Sequences. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Dark Techno. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Metallic Percussion. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Generative Melodies. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Drones. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Experimental. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Raw Analog. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Industrial Bass. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Acid. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Hypnotic Sequences. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Dark Techno. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Metallic Percussion. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Generative Melodies. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Drones. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Experimental. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Raw Analog. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 8. Presets och generativa mönster · Ljudkategorier · Polivoks Resonance. | Source/Engine.h:106 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Self-Oscillation. | Source/PluginEditor.h:211 | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
-| 8. Presets och generativa mönster · Ljudkategorier · Minimal Techno. | Source/PluginEditor.h:211 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Self-Oscillation. | Source/PluginEditor.h | Öppen | Källkodsgranskning | Ej styrkt | Endast angränsande kod identifierad. Separat bevis saknas |
+| 8. Presets och generativa mönster · Ljudkategorier · Minimal Techno. | Source/PluginEditor.h | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
 | 8. Presets och generativa mönster · Ljudkategorier · Presets ska demonstrera både synthmotorn och den generativa shift-registermotorn. | Source/Engine.h:12 | Delvis | Kodspårning | Kod finns | Funktionsprov i värd saknas |
-| 9. Grafiskt gränssnitt · SKIFTVERK ska ha en tydlig retroindustriell hårdvarukaraktär. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Svart metallpanel. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Valnötsfärgade sidopaneler i trä. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Orange och bärnstensfärgade detaljer. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Retroinspirerade rattar. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Tydliga LED-indikatorer. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Läsbara etiketter. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · Design · Kraftfull, tung och professionell visuell identitet. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · SKIFTVERK ska ha en tydlig retroindustriell hårdvarukaraktär. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Svart metallpanel. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Valnötsfärgade sidopaneler i trä. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Orange och bärnstensfärgade detaljer. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Retroinspirerade rattar. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Tydliga LED-indikatorer. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Läsbara etiketter. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · Design · Kraftfull, tung och professionell visuell identitet. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
 | 9. Grafiskt gränssnitt · SHIFT REGISTER · 31-bitars registervisualisering, clock, seed, feedback taps, loopinställningar och registerkontroller. | Source/Engine.h:33 | Delvis | Källkodsgranskning | Ej funktionstestad | Alla kombinationer är inte provade |
-| 9. Grafiskt gränssnitt · INTERVAL / THEME · A–D Interval, Theme 1–4, kvantisering, tonhöjdsgenerering och musikalisk registerlogik. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · OSCILLATORS · VCO 1, VCO 2, FM, hard sync, waveform, pulse width, noise och oscillator mix. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · POLIVOKS FILTER · Cutoff, resonance, drive, LP/BP, envelope amount och relevanta analoga modellparametrar. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · ENVELOPES / MODULATION · ADSR, LFO, modulationsmatris och routing. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · OUTPUT · VCA, master level, MIDI-routing, presetval och nivåmätning. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
-| 9. Grafiskt gränssnitt · OUTPUT · Gränssnittet ska inte se ut som ett generiskt modernt mjukvaruinstrument. Det ska förmedla känslan av en fysisk vintage-maskin. | Source/PluginEditor.h:58 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · INTERVAL / THEME · A–D Interval, Theme 1–4, kvantisering, tonhöjdsgenerering och musikalisk registerlogik. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · OSCILLATORS · VCO 1, VCO 2, FM, hard sync, waveform, pulse width, noise och oscillator mix. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · POLIVOKS FILTER · Cutoff, resonance, drive, LP/BP, envelope amount och relevanta analoga modellparametrar. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · ENVELOPES / MODULATION · ADSR, LFO, modulationsmatris och routing. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · OUTPUT · VCA, master level, MIDI-routing, presetval och nivåmätning. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
+| 9. Grafiskt gränssnitt · OUTPUT · Gränssnittet ska inte se ut som ett generiskt modernt mjukvaruinstrument. Det ska förmedla känslan av en fysisk vintage-maskin. | Source/PluginEditor.h:68 | Delvis | Källkodsgranskning | Ej funktionstestad | Ej visuellt validerad |
 | 10. DSP- och funktionstester · Verifiera särskilt · Att shift-registermotorn är en riktig registerimplementation. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd sekvenskontroll | Ingen värdtestning |
 | 10. DSP- och funktionstester · Verifiera särskilt · Att XOR och XNOR fungerar korrekt. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd sekvenskontroll | Ingen värdtestning |
 | 10. DSP- och funktionstester · Verifiera särskilt · Att samma seed ger samma sekvens. | Source/Engine.h:33 | Implementerad | tests/Engine.cpp | Godkänd sekvenskontroll | Ingen värdtestning |
@@ -313,3 +313,4 @@
 | Slutkrav · SKIFTVERK ska vara ett komplett professionellt generativt synthesizerinstrument med en unik industriell ljudkaraktär. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | Slutkrav · En enkel oscillator, en slumpmässig tonhöjdsgenerator och ett grundläggande lågpassfilter är inte en godkänd implementation. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | Slutkrav · Genomför hela specifikationen enligt MASTER DEVELOPMENT ORDER. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
+| Utökad fabriksbank med 140 program | Source/Factory.h | Implementerad | tests/Factory.cpp | 140 olika signaler med ändliga värden och hörbar signalenergi i motorprovet. Varje test spelade 16 registerpulser med en förkortad testklocka. | Lyssningsprov i Bitwig saknas |

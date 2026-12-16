@@ -15,3 +15,7 @@ Se körningen för exakt commit under Actions. Compile, Verify and package och V
 ## Blockerat
 
 Ingen Bitwig Studio på Intel MacBook Pro med 16 GB och macOS Sonoma finns tillgänglig i arbetsmiljön. Inga lyssningsprov, interaktiva GUI-prov, belastningsprov på måldatorn eller sparning och återöppning av Bitwig-projekt har godkänts. Ingen slutacceptans.
+
+## Programtest
+
+140 olika signaler med ändliga värden och hörbar signalenergi i motorprovet. Varje test spelade 16 registerpulser med en förkortad testklocka. Testet finns i tests/Factory.cpp.

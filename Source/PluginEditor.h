@@ -1,4 +1,5 @@
 #pragma once
+#include "Factory.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
@@ -39,6 +40,15 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
   std::vector<std::unique_ptr<Control>> controls;
   juce::OwnedArray<juce::TextButton> tabs;
   juce::ComboBox bank;
+  juce::TextButton prev{"<"}, next{">"};
+  void stepPreset(int dir) {
+    int id = bank.getSelectedId();
+    bank.setSelectedId(!id ? (dir > 0 ? 1 : factory::count)
+                           : 1 + (id - 1 + dir + factory::count) %
+                                     factory::count,
+                       juce::sendNotificationSync);
+  }
+
   juce::TextButton save{"SAVE"}, open{"LOAD"};
   std::unique_ptr<juce::FileChooser> chooser;
   int page = 0;
@@ -75,6 +85,69 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
     addChildComponent(k.s);
     addChildComponent(k.label);
     k.link = std::make_unique<State::SliderAttachment>(state, key, k.s);
+    juce::String names;
+    if (key == "clock")
+      names = "Free|Host|MIDI";
+    if (key == "loop")
+      names = "Free|16|31|64";
+    if (key == "scale")
+      names = "Chromatic|Major|Minor|Min pent|Dorian";
+    if (key == "wave1")
+      names = "Saw|Square|Pulse|Triangle";
+    if (key == "wave2")
+      names = "Saw|Square|Pulse|Triangle";
+    if (key == "band")
+      names = "LP 12|BP 12";
+    if (key == "xnor")
+      names = "XOR|XNOR";
+    if (key == "source1")
+      names =
+          "Off|LFO|Filter env|Amp env|Velocity|Noise|S & H|CC|Register|Theme "
+          "1|Theme 2|Theme 3|Theme 4|Int A|Int B|Int C|Int D|Bit 1|Bit 2|Bit "
+          "3|Bit 4|Bit 5|Bit 6|Bit 7|Bit 8|Bit 9|Bit 10|Bit 11|Bit 12|Bit "
+          "13|Bit 14|Bit 15|Bit 16|Bit 17|Bit 18|Bit 19|Bit 20|Bit 21|Bit "
+          "22|Bit 23|Bit 24|Bit 25|Bit 26|Bit 27|Bit 28|Bit 29|Bit 30|Bit 31";
+    if (key == "dest1")
+      names = "Off|Pitch|Mix|Width|FM|Cutoff|Res|Drive|VCA|Gate|Clock";
+    if (key == "source2")
+      names =
+          "Off|LFO|Filter env|Amp env|Velocity|Noise|S & H|CC|Register|Theme "
+          "1|Theme 2|Theme 3|Theme 4|Int A|Int B|Int C|Int D|Bit 1|Bit 2|Bit "
+          "3|Bit 4|Bit 5|Bit 6|Bit 7|Bit 8|Bit 9|Bit 10|Bit 11|Bit 12|Bit "
+          "13|Bit 14|Bit 15|Bit 16|Bit 17|Bit 18|Bit 19|Bit 20|Bit 21|Bit "
+          "22|Bit 23|Bit 24|Bit 25|Bit 26|Bit 27|Bit 28|Bit 29|Bit 30|Bit 31";
+    if (key == "dest2")
+      names = "Off|Pitch|Mix|Width|FM|Cutoff|Res|Drive|VCA|Gate|Clock";
+    if (key == "source3")
+      names =
+          "Off|LFO|Filter env|Amp env|Velocity|Noise|S & H|CC|Register|Theme "
+          "1|Theme 2|Theme 3|Theme 4|Int A|Int B|Int C|Int D|Bit 1|Bit 2|Bit "
+          "3|Bit 4|Bit 5|Bit 6|Bit 7|Bit 8|Bit 9|Bit 10|Bit 11|Bit 12|Bit "
+          "13|Bit 14|Bit 15|Bit 16|Bit 17|Bit 18|Bit 19|Bit 20|Bit 21|Bit "
+          "22|Bit 23|Bit 24|Bit 25|Bit 26|Bit 27|Bit 28|Bit 29|Bit 30|Bit 31";
+    if (key == "dest3")
+      names = "Off|Pitch|Mix|Width|FM|Cutoff|Res|Drive|VCA|Gate|Clock";
+    if (key == "source4")
+      names =
+          "Off|LFO|Filter env|Amp env|Velocity|Noise|S & H|CC|Register|Theme "
+          "1|Theme 2|Theme 3|Theme 4|Int A|Int B|Int C|Int D|Bit 1|Bit 2|Bit "
+          "3|Bit 4|Bit 5|Bit 6|Bit 7|Bit 8|Bit 9|Bit 10|Bit 11|Bit 12|Bit "
+          "13|Bit 14|Bit 15|Bit 16|Bit 17|Bit 18|Bit 19|Bit 20|Bit 21|Bit "
+          "22|Bit 23|Bit 24|Bit 25|Bit 26|Bit 27|Bit 28|Bit 29|Bit 30|Bit 31";
+    if (key == "dest4")
+      names = "Off|Pitch|Mix|Width|FM|Cutoff|Res|Drive|VCA|Gate|Clock";
+
+    if (names.isEmpty() && step == 1 && a == 0 && b == 1)
+      names = "Off|On";
+    if (names.isNotEmpty()) {
+      auto options = juce::StringArray::fromTokens(names, "|", "");
+      k.s.textFromValueFunction = [options](double value) {
+        return options[juce::jlimit(0, options.size() - 1,
+                                    juce::roundToInt(value))];
+      };
+      k.s.setTextBoxIsEditable(false);
+      k.s.updateText();
+    }
   }
   void file(bool write) {
     chooser =
@@ -98,6 +171,7 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
               safe->state.replaceState(juce::ValueTree::fromXml(*xml));
               safe->bank.setTextWhenNothingSelected(
                   path.getFileNameWithoutExtension());
+              safe->state.state.removeProperty("factoryProgram", nullptr);
               safe->bank.setSelectedId(0, juce::dontSendNotification);
               return;
             }
@@ -208,19 +282,19 @@ public:
     knob(6, "cc", "CC out", 0.0f, 119.0f, 1.0f);
     knob(6, "ccIn", "CC in", 0.0f, 119.0f, 1.0f);
     knob(6, "send", "Send MIDI", 0.0f, 1.0f, 1.0f);
-    bank.addItem("Industrial Bass", 1);
-    bank.addItem("Acid", 2);
-    bank.addItem("Hypnotic Sequences", 3);
-    bank.addItem("Dark Techno", 4);
-    bank.addItem("Metallic Percussion", 5);
-    bank.addItem("Generative Melodies", 6);
-    bank.addItem("Drones", 7);
-    bank.addItem("Experimental", 8);
-    bank.addItem("Raw Analog", 9);
-    bank.addItem("Polivoks Resonance", 10);
-    bank.addItem("Self-Oscillation", 11);
-    bank.addItem("Minimal Techno", 12);
-
+    addAndMakeVisible(prev);
+    addAndMakeVisible(next);
+    prev.onClick = [this] { stepPreset(-1); };
+    next.onClick = [this] { stepPreset(1); };
+    bank.addSectionHeading("Originals");
+    for (int i = 0; i < factory::count; ++i) {
+      if (i >= factory::classic && (i - factory::classic) % 8 == 0)
+        bank.addSectionHeading(
+            factory::families[(i - factory::classic) / 8].name);
+      bank.addItem(juce::String(factory::title(i)), i + 1);
+    }
+    bank.setSelectedId(int(state.state.getProperty("factoryProgram", 0)),
+                       juce::dontSendNotification);
     for (auto *c : std::array<juce::Component *, 3>{&save, &open, &bank})
       addAndMakeVisible(c);
     save.onClick = [this] { file(true); };
@@ -229,262 +303,97 @@ public:
     bank.onChange = [this] {
       if (!bank.getSelectedId())
         return;
-      for (auto *p : synth.getParameters())
-        p->setValueNotifyingHost(p->getDefaultValue());
-      switch (bank.getSelectedId()) {
-      case 1:
-        set("seed", 347.0f);
-        set("loop", 0.0f);
-        set("wave2", 0.0f);
-        set("root", 28.0f);
-        set("drive", 0.15f);
-        set("res", 0.42f);
-        set("cutoff", 300.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 0.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.1f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 2:
-        set("seed", 1318.0f);
-        set("loop", 1.0f);
-        set("wave2", 1.0f);
-        set("root", 36.0f);
-        set("drive", 0.21f);
-        set("res", 0.85f);
-        set("cutoff", 452.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 4.0f);
-        set("scale", 1.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.12000000000000001f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 3:
-        set("seed", 2289.0f);
-        set("loop", 2.0f);
-        set("wave2", 2.0f);
-        set("root", 43.0f);
-        set("drive", 0.27f);
-        set("res", 0.58f);
-        set("cutoff", 604.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 2.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.14f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 4:
-        set("seed", 3260.0f);
-        set("loop", 3.0f);
-        set("wave2", 3.0f);
-        set("root", 31.0f);
-        set("drive", 0.32999999999999996f);
-        set("res", 0.41f);
-        set("cutoff", 756.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 3.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.16f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 5:
-        set("seed", 4231.0f);
-        set("loop", 0.0f);
-        set("wave2", 0.0f);
-        set("root", 53.0f);
-        set("drive", 0.39f);
-        set("res", 0.8f);
-        set("cutoff", 908.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 1.0f);
-        set("fm", 0.55f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 4.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.18f);
-        set("band", 1.0f);
-        set("r1", 0.12f);
-        break;
-      case 6:
-        set("seed", 5202.0f);
-        set("loop", 1.0f);
-        set("wave2", 1.0f);
-        set("root", 48.0f);
-        set("drive", 0.44999999999999996f);
-        set("res", 0.25f);
-        set("cutoff", 1060.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 0.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.2f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 7:
-        set("seed", 6173.0f);
-        set("loop", 2.0f);
-        set("wave2", 2.0f);
-        set("root", 29.0f);
-        set("drive", 0.51f);
-        set("res", 0.3f);
-        set("cutoff", 1212.0f);
-        set("gate", 1.0f);
-        set("restBit", 0.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 4.0f);
-        set("multiply", 2.0f);
-        set("scale", 1.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.22f);
-        set("band", 0.0f);
-        set("r1", 3.0f);
-        break;
-      case 8:
-        set("seed", 7144.0f);
-        set("loop", 3.0f);
-        set("wave2", 3.0f);
-        set("root", 39.0f);
-        set("drive", 0.57f);
-        set("res", 0.68f);
-        set("cutoff", 1364.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 1.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 2.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.24000000000000002f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 9:
-        set("seed", 8115.0f);
-        set("loop", 0.0f);
-        set("wave2", 0.0f);
-        set("root", 32.0f);
-        set("drive", 0.63f);
-        set("res", 0.39f);
-        set("cutoff", 1516.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 3.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.26f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 10:
-        set("seed", 9086.0f);
-        set("loop", 1.0f);
-        set("wave2", 1.0f);
-        set("root", 36.0f);
-        set("drive", 0.6900000000000001f);
-        set("res", 0.87f);
-        set("cutoff", 1668.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 4.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.28f);
-        set("band", 1.0f);
-        set("r1", 0.12f);
-        break;
-      case 11:
-        set("seed", 10057.0f);
-        set("loop", 2.0f);
-        set("wave2", 2.0f);
-        set("root", 43.0f);
-        set("drive", 0.75f);
-        set("res", 0.96f);
-        set("cutoff", 1820.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 2.0f);
-        set("scale", 0.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.30000000000000004f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      case 12:
-        set("seed", 11028.0f);
-        set("loop", 3.0f);
-        set("wave2", 3.0f);
-        set("root", 36.0f);
-        set("drive", 0.8099999999999999f);
-        set("res", 0.53f);
-        set("cutoff", 1972.0f);
-        set("gate", 0.45f);
-        set("restBit", 3.0f);
-        set("hard", 0.0f);
-        set("fm", 0.06f);
-        set("divide", 1.0f);
-        set("multiply", 4.0f);
-        set("scale", 1.0f);
-        set("source1", 1.0f);
-        set("dest1", 5.0f);
-        set("amount1", 0.32f);
-        set("band", 0.0f);
-        set("r1", 0.12f);
-        break;
-      }
+      const auto values = factory::program(bank.getSelectedId() - 1);
+      set("seed", values.seed);
+      set("tap1", values.tap1);
+      set("tap2", values.tap2);
+      set("xnor", values.xnor);
+      set("loop", values.loop);
+      set("freeze", values.freeze);
+      set("reset", values.reset);
+      set("reseed", values.reseed);
+      set("mutation", values.mutation);
+      set("clock", values.clock);
+      set("rate", values.rate);
+      set("divide", values.divide);
+      set("multiply", values.multiply);
+      set("tempo", values.tempo);
+      set("length", values.length);
+      set("bit1", values.bit1);
+      set("bit2", values.bit2);
+      set("bit3", values.bit3);
+      set("bit4", values.bit4);
+      set("interval1", values.interval1);
+      set("interval2", values.interval2);
+      set("interval3", values.interval3);
+      set("interval4", values.interval4);
+      set("binary", values.binary);
+      set("root", values.root);
+      set("scale", values.scale);
+      set("octaves", values.octaves);
+      set("transpose", values.transpose);
+      set("span", values.span);
+      set("gate", values.gate);
+      set("accent", values.accent);
+      set("chance", values.chance);
+      set("restBit", values.restBit);
+      set("wave1", values.wave1);
+      set("oct1", values.oct1);
+      set("semi1", values.semi1);
+      set("fine1", values.fine1);
+      set("gain1", values.gain1);
+      set("pw1", values.pw1);
+      set("pwm1", values.pwm1);
+      set("drift1", values.drift1);
+      set("wave2", values.wave2);
+      set("oct2", values.oct2);
+      set("semi2", values.semi2);
+      set("fine2", values.fine2);
+      set("gain2", values.gain2);
+      set("pw2", values.pw2);
+      set("pwm2", values.pwm2);
+      set("drift2", values.drift2);
+      set("hard", values.hard);
+      set("fm", values.fm);
+      set("mix", values.mix);
+      set("noise", values.noise);
+      set("cutoff", values.cutoff);
+      set("res", values.res);
+      set("drive", values.drive);
+      set("band", values.band);
+      set("slew", values.slew);
+      set("bias", values.bias);
+      set("env", values.env);
+      set("compression", values.compression);
+      set("a1", values.a1);
+      set("d1", values.d1);
+      set("s1", values.s1);
+      set("r1", values.r1);
+      set("a2", values.a2);
+      set("d2", values.d2);
+      set("s2", values.s2);
+      set("r2", values.r2);
+      set("velocity", values.velocity);
+      set("retrigger", values.retrigger);
+      set("speed", values.speed);
+      set("source1", values.source1);
+      set("dest1", values.dest1);
+      set("amount1", values.amount1);
+      set("source2", values.source2);
+      set("dest2", values.dest2);
+      set("amount2", values.amount2);
+      set("source3", values.source3);
+      set("dest3", values.dest3);
+      set("amount3", values.amount3);
+      set("source4", values.source4);
+      set("dest4", values.dest4);
+      set("amount4", values.amount4);
+      set("level", values.level);
+      set("channel", values.channel);
+      set("cc", values.cc);
+      set("ccIn", values.ccIn);
+      set("send", values.send);
+      state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
     setResizable(true, true);
     setResizeLimits(940, 680, 1800, 1280);
@@ -515,14 +424,22 @@ public:
     }
     g.setColour(juce::Colour(0xffffb550));
     g.fillRect(32, 128, int((w - 64) * synth.peak.load()), 4);
-    g.drawText("XOR / XNOR    •    LOOP  0 Free  /  1  16  /  2  31  /  3  64  "
-               "      CLOCK  0 Free  /  1 Host  /  2 MIDI        WAVE  Saw / "
-               "Square / Pulse / Triangle",
-               32, 135, w - 64, 21, juce::Justification::centredLeft);
+    g.drawText(
+        "REGISTER   " +
+            juce::String::toHexString(int(bits))
+                .paddedLeft('0', 8)
+                .toUpperCase() +
+            "      /      " +
+            juce::String(juce::BigInteger(int(bits)).countNumberOfSetBits()) +
+            " ACTIVE BITS      /      " + juce::String(synth.peak.load(), 2) +
+            " PEAK",
+        32, 135, w - 64, 21, juce::Justification::centredLeft);
   }
   void resized() override {
     int w = getWidth();
-    bank.setBounds(w - 434, 10, 236, 32);
+    prev.setBounds(w - 542, 10, 32, 32);
+    bank.setBounds(w - 506, 10, 270, 32);
+    next.setBounds(w - 232, 10, 32, 32);
     save.setBounds(w - 192, 10, 78, 32);
     open.setBounds(w - 108, 10, 78, 32);
     int tw = (w - 60) / tabs.size();

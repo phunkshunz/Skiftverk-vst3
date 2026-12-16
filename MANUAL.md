@@ -1,6 +1,6 @@
 # SKIFTVERK • Användarmanual
 
-SKIFTVERK kombinerar ett 31-bitars skiftregister med två oscillatorer, en fyrfaldigt översamplad filtermodell, MIDI och fyra modulationsvägar. Tolv fabriksprogram ingår.
+SKIFTVERK kombinerar ett 31-bitars skiftregister med två oscillatorer, en fyrfaldigt översamplad filtermodell, MIDI och fyra modulationsvägar. 140 fabriksprogram ingår.
 
 ## Kom igång
 
@@ -17,3 +17,9 @@ Wave 0–3 väljer såg, fyrkant, puls eller triangel. Cross FM kopplar oscillat
 Matrix har fyra rader med bipolärt djup. Källa 0 är av, 1 LFO, 2 filterenvelope, 3 amplitudenvelope, 4 velocity, 5 brus, 6 sample and hold, 7 inkommande CC, 8 register, 9–12 Theme, 13–16 Interval och 17–47 bitarna. Mål 1–10 är tonhöjd, mix, pulsbredd, FM, cutoff, resonans, drive, volym, gate och klocka. Mål 0 kopplar ur raden.
 
 Send MIDI skickar noter och CC på vald kanal. Välj SKIFTVERK som notkälla i nästa spår. SAVE och LOAD hanterar XML med parametrar. Värdprojekt sparar även registerdata. Exakt fas efter sökning i långa fria sekvenser är inte garanterad.
+
+## Utökad fabriksbank
+
+De första tolv ljuden följs av 16 klangfamiljer med åtta registerteman vardera. Använd pilarna för att jämföra. Anchor och Shadow spelar 16 steg. Lattice och Glass spelar 31. Spiral och Orbit spelar 64. Rift och Flood använder fritt register. Flood har låg mutation. Prova Foundry Bass / Shadow för en tät basfigur, Arc Sync / Rift för synkroniserade oscillatorer eller Polar Drone / Glass för långsamma förlopp. Sänk nivån först vid Resonant Edge.
+
+Modulationsmatrisen visar källor och destinationer i klartext. Bit 1–31 kan väljas separat. Prova att styra cutoff från Theme 1 och VCO-mix från sample and hold. Displayen visar även registret i hexadecimal form.
