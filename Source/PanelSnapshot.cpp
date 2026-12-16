@@ -15,8 +15,12 @@ int main() {
       panel = c;
   if (!panel || panel->getWidth() != 1290 || panel->getHeight() != 780)
     return 2;
-  for (auto page :
-       {"INTERVAL", "OSCILLATORS", "FILTER", "ENVELOPES", "MATRIX"}) {
+  for (auto page : {"SEQUENCE", "SYNTH", "MOD / MIDI", "MUSE"}) {
+    if (juce::String(page) == "MUSE")
+      for (auto *c : panel->getChildren())
+        if (auto *b = dynamic_cast<juce::TextButton *>(c))
+          if (b->getButtonText() == "SEQUENCE")
+            b->onClick();
     bool found = false;
     for (auto *c : panel->getChildren())
       if (auto *b = dynamic_cast<juce::TextButton *>(c))
@@ -57,7 +61,8 @@ int main() {
       }
     std::cout << page << " " << knobs << " knobs\n";
     auto file = juce::File::getCurrentWorkingDirectory().getChildFile(
-        juce::String("Skiftverk-") + page + ".png");
+        juce::String("Skiftverk-") +
+        juce::String(page).replaceCharacter('/', '-') + ".png");
     juce::FileOutputStream stream(file);
     auto image = panel->createComponentSnapshot(panel->getLocalBounds());
     if (!stream.openedOk() ||

@@ -34,10 +34,14 @@ public:
 
   Controls readControls() const;
   std::atomic<uint32_t> lamps{1};
+  std::atomic<int> manualKey{-1}, sounding{-1};
+  std::atomic<bool> paused{false}, oneStep{false};
   LiveScope scope;
   std::atomic<float> peak{0};
 
 private:
+  std::atomic<float> *selectors[8]{}, *museMode=nullptr,*ironMode=nullptr;
+  int heldKey=-1;
   sk::Engine engine;
   juce::MidiBuffer events;
   std::atomic<uint32_t> pending{0}, pendingRand{1}, pendingStart{1},

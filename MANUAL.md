@@ -31,3 +31,11 @@ Vid sökning beräknas registret från startfröet med nuvarande inställningar.
 Register och klocka ligger till vänster. Klockdelning och MIDI-utgång syns längst ned. Välj Interval, Oscillators, Filter, Envelopes eller Matrix i mittpanelen. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.
 
 OUT L visar ljudet på vänster huvudutgång under cirka 48 ms. LFO visar oscillatorn som matar modulationsmatrisen före tilldelning. Den gröna kurvan visar cirka två sekunder. Kurvorna står still när värden inte skickar ljudblock.
+
+## Tre arbetsytor
+
+SEQUENCE visar åtta skjutreglar och en rad lampor för de 31 registerbitarna. WEIGHTED behåller de äldre ljudens intervall i halvtoner och valbara binärvikter. MUSE byter till fyra Theme-källor som kombineras med XOR eller XNOR och fyra Interval-källor med vikterna 1, 2, 4 och 8 före skalkvantisering. Varje reglage väljer mellan låg signal, B1–B31, sju klockdelningar och hög signal. HOLD pausar pulserna. STEP pausar och matar en puls. FREEZE låser själva registret. RESET startar från Seed och RESEED väljer ett nytt startvärde. Vid långa transporter rekonstrueras fritt MUSE-läge med högst 4096 pulser.
+
+SYNTH samlar de två oscillatorerna, mixern, filtret och de två envelopperna. IRON aktiverar extra olinjär återkoppling och olika strömbegränsning för positiv och negativ signal i filtret. MOD / MIDI visar fyra kopplingar mellan källa, mål och djup samt MIDI-inställningar.
+
+Spela klaviaturen med musen. Den interna sekvensen gör uppehåll medan en tangent hålls nere. Släpp för att återgå till sekvensen. Tangenterna spelar den interna rösten. Bara sekvensen genererar MIDI ut.

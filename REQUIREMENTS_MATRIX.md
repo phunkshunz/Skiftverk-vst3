@@ -318,3 +318,5 @@
 | Likspänning i utgången | Source/Engine.h | Implementerat | tests/DC.cpp | Godkänt vid 48 kHz | Lyssning återstår |
 | KUGGE-layout | Source/KuggePanel.h, Source/PluginEditor.h | Implementerat | Source/PanelSnapshot.cpp | Se byggloggen | Visuell kontroll i Bitwig återstår |
 | Ljud och modulation i realtid | Source/LiveScope.h, PluginProcessor.cpp, PluginEditor.h | Implementerat | tests/Scope.cpp, PanelSnapshot | Se Mac-logg | DAW-test återstår |
+| Muse routing | Source/Engine.h, Source/FrontPanel.inc | Implementerat | tests/Hybrid.cpp | Lokalt godkänt | Fri sökning begränsad till 4096 steg |
+| Polivoks-inspirerad strömbegränsning | Source/Engine.h | Implementerat | tests/Hybrid.cpp | Lokalt godkänt | Ingen mätning mot hårdvara |

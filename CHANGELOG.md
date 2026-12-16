@@ -15,3 +15,4 @@ DC-filtret ligger efter sista mättnadssteget.
 KUGGE-panel med gemensamma mått, mörk emalj och skalbara rattar. Register och klocka ligger till vänster. Klockdelning och MIDI-utgång syns längst ned. Välj Interval, Oscillators, Filter, Envelopes eller Matrix i mittpanelen.
 
 Två direkta signalvisningar i sidhuvudet.
+Tre paneler, 40-läges Muse-reglar, klaviatur och alternativ filteråterkoppling.

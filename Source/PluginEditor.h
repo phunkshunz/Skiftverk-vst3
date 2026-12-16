@@ -28,7 +28,7 @@ class SkiftverkPanel final : public juce::Component, private juce::Timer {
 
   juce::TextButton save{"SAVE"}, open{"LOAD"};
   std::unique_ptr<juce::FileChooser> chooser;
-  int page = 1;
+  int page = 0;
   void set(juce::String key, float value) {
     if (auto *p = state.getParameter(key)) {
       p->beginChangeGesture();
@@ -157,15 +157,11 @@ class SkiftverkPanel final : public juce::Component, private juce::Timer {
               "Preset file error");
         });
   }
-  void timerCallback() override {
-    repaint(505, 5, 765, 42);
-    repaint(0, 98, getWidth(), 66);
-  }
+  void timerCallback() override {sync();}
 
 public:
   explicit SkiftverkPanel(SkiftverkAudioProcessor &p)
       : synth(p), state(p.parameters) {
-    tab("REGISTER");
     knob(0, "seed", "Seed", 1.0f, 65535.0f, 1.0f);
     knob(0, "tap1", "Tap A", 1.0f, 31.0f, 1.0f);
     knob(0, "tap2", "Tap B", 1.0f, 31.0f, 1.0f);
@@ -181,7 +177,6 @@ public:
     knob(0, "multiply", "Multiply", 1.0f, 16.0f, 1.0f);
     knob(0, "tempo", "Free BPM", 20.0f, 300.0f, 0.001f);
     knob(0, "length", "Cycle", 4.0f, 64.0f, 0.001f);
-    tab("INTERVAL");
     knob(1, "bit1", "Theme 1", 1.0f, 31.0f, 1.0f);
     knob(1, "bit2", "Theme 2", 1.0f, 31.0f, 1.0f);
     knob(1, "bit3", "Theme 3", 1.0f, 31.0f, 1.0f);
@@ -200,7 +195,6 @@ public:
     knob(1, "accent", "Accent", 0.0f, 1.0f, 0.001f);
     knob(1, "chance", "Probability", 0.0f, 1.0f, 0.001f);
     knob(1, "restBit", "Rest bit", 0.0f, 31.0f, 1.0f);
-    tab("OSCILLATORS");
     knob(2, "wave1", "VCO 1 Wave", 0.0f, 3.0f, 1.0f);
     knob(2, "oct1", "VCO 1 Oct", -3.0f, 3.0f, 1.0f);
     knob(2, "semi1", "VCO 1 Semi", -12.0f, 12.0f, 1.0f);
@@ -221,7 +215,6 @@ public:
     knob(2, "fm", "Cross FM", 0.0f, 1.0f, 0.001f);
     knob(2, "mix", "Mix", 0.0f, 1.0f, 0.001f);
     knob(2, "noise", "Noise", 0.0f, 1.0f, 0.001f);
-    tab("FILTER");
     knob(3, "cutoff", "Cutoff Hz", 35.0f, 16000.0f, 0.001f);
     knob(3, "res", "Resonance", 0.0f, 0.96f, 0.001f);
     knob(3, "drive", "Drive", 0.0f, 1.0f, 0.001f);
@@ -230,7 +223,6 @@ public:
     knob(3, "bias", "Bias", 0.0f, 1.0f, 0.001f);
     knob(3, "env", "Env octaves", -6.0f, 6.0f, 0.001f);
     knob(3, "compression", "Compression", 0.0f, 1.0f, 0.001f);
-    tab("ENVELOPES");
     knob(4, "a1", "Amp Attack", 0.0f, 5.0f, 0.001f);
     knob(4, "d1", "Amp Decay", 0.0f, 5.0f, 0.001f);
     knob(4, "s1", "Amp Sustain", 0.0f, 1.0f, 0.001f);
@@ -242,7 +234,6 @@ public:
     knob(4, "velocity", "Velocity", 0.0f, 1.0f, 0.001f);
     knob(4, "retrigger", "Retrigger", 0.0f, 1.0f, 1.0f);
     knob(4, "speed", "LFO Hz", 0.01f, 30.0f, 0.001f);
-    tab("MATRIX");
     knob(5, "source1", "Source 1", 0.0f, 47.0f, 1.0f);
     knob(5, "dest1", "Target 1", 0.0f, 10.0f, 1.0f);
     knob(5, "amount1", "Depth 1", -1.0f, 1.0f, 0.001f);
@@ -255,7 +246,6 @@ public:
     knob(5, "source4", "Source 4", 0.0f, 47.0f, 1.0f);
     knob(5, "dest4", "Target 4", 0.0f, 10.0f, 1.0f);
     knob(5, "amount4", "Depth 4", -1.0f, 1.0f, 0.001f);
-    tab("OUTPUT");
     knob(6, "level", "Master", 0.0f, 1.0f, 0.001f);
     knob(6, "channel", "MIDI Channel", 1.0f, 16.0f, 1.0f);
     knob(6, "cc", "CC out", 0.0f, 119.0f, 1.0f);
@@ -375,117 +365,24 @@ public:
       set("send", values.send);
       state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
+    tab("SEQUENCE");
+    tab("SYNTH");
+    tab("MOD / MIDI");
+    bindPanel();
     setLookAndFeel(&dial);
     setSize(1290, 780);
+    sync();
     startTimerHz(25);
   }
   ~SkiftverkPanel() override {
+    synth.manualKey=-1;
     stopTimer();
     setLookAndFeel(nullptr);
     for (auto &k : controls)
       k->s.setLookAndFeel(nullptr);
   }
 
-  void racks(juce::Graphics *graphics = nullptr) {
-    struct Row {
-      int count;
-      const char *title;
-    };
-    static const Row rows[][4] = {
-        {{5, "REGISTER"}, {4, "STATE"}, {6, "CLOCK"}},
-        {{4, "THEME"}, {5, "INTERVAL"}, {5, "SCALE"}, {4, "GATE"}},
-        {{8, "VCO 1"}, {8, "VCO 2"}, {4, "MIX"}},
-        {{4, "FILTER"}, {4, "RESPONSE"}},
-        {{4, "AMPLITUDE"}, {4, "FILTER"}, {3, "CONTROL"}},
-        {{3, "MOD 1"}, {3, "MOD 2"}, {3, "MOD 3"}, {3, "MOD 4"}},
-        {{2, "OUTPUT"}, {3, "MIDI"}}};
-    if (graphics) {
-      auto &g = *graphics;
-      g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
-      for (int j = 0; j < 4 && rows[page][j].count; ++j) {
-        g.setColour(ArmColours::lane(j));
-        g.drawText(rows[page][j].title, 270,
-                   180 + j * (rows[page][3].count ? 102 : 132), 80, 20,
-                   juce::Justification::centredLeft);
-      }
-      return;
-    }
-    int row = 0, col = 0;
-    for (auto &k : controls) {
-      int pg = k->page;
-      bool visible = pg == 0 || pg == 6 || pg == page;
-      k->s.setVisible(visible);
-      k->label.setVisible(visible);
-      if (!visible)
-        continue;
-      if (pg == 0 || pg == 6)
-        continue;
-      int count = rows[page][row].count;
-      int pitch = juce::jmin(160, 888 / count);
-      int y = 156 + row * (rows[page][3].count ? 102 : 132);
-      putDial(k->s, k->label,
-              {350 + (888 - count * pitch) / 2 + col * pitch, y, pitch, 94},
-              row);
-      if (++col == count) {
-        col = 0;
-        ++row;
-      }
-    }
-    auto strip = [&](int first, int n, int x, int y, int width, int h,
-                     int colour) {
-      for (int i = 0; i < n; ++i) {
-        auto &k = *controls.at(size_t(first + i));
-        putDial(k.s, k.label, {x + i * width / n, y, width / n, h}, colour);
-      }
-    };
-    strip(0, 3, 18, 90, 226, 86, 0);
-    strip(3, 3, 18, 191, 226, 84, 1);
-    strip(6, 3, 18, 292, 226, 84, 2);
-    strip(9, 2, 18, 422, 226, 95, 0);
-    strip(11, 4, 16, 633, 312, 87, 1);
-    strip(84, 5, 348, 633, 527, 90, 2);
-  }
-  void paint(juce::Graphics &g) override {
-    heading(g, juce::String::fromUTF8("SKIFTVERK"),
-            juce::String::fromUTF8("SHIFT REGISTER  ·  MASKINHALLEN"));
-    drawTrace(g, synth.scope.audio, 506, "OUT L", ArmColours::sodium);
-    drawTrace(g, synth.scope.control, 893, "LFO", ArmColours::cold, false);
-    frame(g, "REGISTER", "SYNTH", "CLOCK", "OUTPUT  /  MIDI");
-    g.setColour(ArmColours::muted);
-    g.setFont(juce::FontOptions(12.f, juce::Font::bold));
-    g.drawText("CLOCK", 24, 393, 195, 18, juce::Justification::centredLeft);
-    g.setFont(juce::FontOptions(14.f));
-    racks(&g);
-    auto bits = synth.lamps.load();
-    for (int i = 0; i < 31; ++i) {
-      g.setColour((bits >> i) & 1 ? ArmColours::cold : ArmColours::raised);
-      g.fillRoundedRectangle(float(274 + i * 32), 104, float(32 - 5), 16, 3);
-    }
-    g.setColour(ArmColours::text);
-    g.fillRect(274, 125, int(987 * synth.peak.load()), 4);
-    g.drawText(
-        "REGISTER   " +
-            juce::String::toHexString(int(bits))
-                .paddedLeft('0', 8)
-                .toUpperCase() +
-            "      /      " +
-            juce::String(juce::BigInteger(int(bits)).countNumberOfSetBits()) +
-            (juce::BigInteger(int(bits)).countNumberOfSetBits() == 1
-                 ? " ACTIVE BIT      /      "
-                 : " ACTIVE BITS      /      ") +
-            juce::String(synth.peak.load(), 2) + " PEAK",
-        275, 130, 980, 21, juce::Justification::centredLeft);
-  }
-  void resized() override {
-    presets(prev, bank, next, save, open);
-    for (int i = 0; i < tabs.size(); ++i) {
-      tabs[i]->setVisible(i > 0 && i < 6);
-      if (i > 0 && i < 6)
-        tabs[i]->setBounds(350 + (i - 1) * 182, 64, 178, 28);
-      tabs[i]->setToggleState(i == page, juce::dontSendNotification);
-    }
-    racks();
-  }
+#include "FrontPanel.inc"
 };
 
 class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor {

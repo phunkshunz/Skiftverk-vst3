@@ -89,4 +89,6 @@ struct Controls {
   float cc = 74.0f;
   float ccIn = 1.0f;
   float send = 1.0f;
+  float muse=0, iron=0;
+  float selectors[8]={31,28,0,0,3,6,9,12};
 };

@@ -5,6 +5,9 @@ SkiftverkAudioProcessor::SkiftverkAudioProcessor()
     : AudioProcessor(BusesProperties().withOutput(
           "Output", juce::AudioChannelSet::stereo(), true)),
       parameters(*this, nullptr, "SKIFTVERK_STATE", createParameterLayout()) {
+  for(int j=0;j<8;++j)selectors[j]=parameters.getRawParameterValue("selector"+juce::String(j));
+  museMode=parameters.getRawParameterValue("muse");
+  ironMode=parameters.getRawParameterValue("iron");
   ptr_seed = parameters.getRawParameterValue("seed");
   ptr_tap1 = parameters.getRawParameterValue("tap1");
   ptr_tap2 = parameters.getRawParameterValue("tap2");
@@ -357,6 +360,14 @@ SkiftverkAudioProcessor::createParameterLayout() {
   params.push_back(std::make_unique<juce::AudioParameterFloat>(
       juce::ParameterID{"send", 1}, "Send MIDI",
       juce::NormalisableRange<float>(0.0f, 1.0f, 1.0f), 1.0f));
+  auto discrete=[&](juce::String id,juce::String label,float max,float initial){
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{id,1},label,juce::NormalisableRange<float>(0,max,1),initial));
+  };
+  Controls defaults;
+  for(int j=0;j<8;++j)discrete("selector"+juce::String(j),(j<4?"Muse Theme ":"Muse Interval ")+juce::String(1+j%4),39,defaults.selectors[j]);
+  discrete("muse","Muse logic",1,0);
+  discrete("iron","Iron feedback",1,0);
   return {params.begin(), params.end()};
 }
 
@@ -367,6 +378,7 @@ void SkiftverkAudioProcessor::prepareToPlay(double sr, int block) {
   engine.reg.reset(uint32_t(readControls().seed));
   events.ensureSize(size_t(block) * 16 + 4096);
   phase = 1;
+  heldKey=-1;
   lastSeed = 0;
   note = -1;
   wasPlaying = false;
@@ -437,6 +449,14 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
   wasPlaying = playing;
   expected = ppq + (playing ? n * bpm / (60 * engine.sr) : 0);
   float meter = 0;
+  const int key=manualKey.load();
+  const bool hold=paused.load();
+  const bool advanceOnce=n>0 && oneStep.exchange(false);
+  if(n>0 && key!=heldKey){
+    stop(0);
+    heldKey=key;
+    if(key>=0)engine.trigger(key,.92f,p);
+  }
   auto it = midi.begin();
   for (int i = 0; i < n; ++i) {
     if (remaining > 0 && --remaining == 0)
@@ -462,14 +482,14 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
     }
     double hz =
         sk::clamp(bpm / 60 * ratio * std::exp2(engine.mod[10]), .01, 100);
-    if (p.clock != 2 && playing) {
+    if (p.clock != 2 && playing && !hold && key<0) {
       if (phase >= 1) {
         phase -= 1;
         pulse = true;
       }
       phase += hz / engine.sr;
     }
-    if (pulse) {
+    if ((pulse && !hold && key<0) || (advanceOnce && i==0)) {
       stop(i);
       engine.reg.advance(p);
       auto &reg = engine.reg;
@@ -503,6 +523,7 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
   midi.clear();
   midi.addEvents(events, 0, n, 0);
   peak = meter;
+  sounding=engine.amp.stage?int(engine.pitch):-1;
   lamps = engine.reg.bits;
   position = engine.reg.pos;
   randomState = engine.reg.random;
@@ -625,5 +646,7 @@ Controls SkiftverkAudioProcessor::readControls() const {
   v.cc = ptr_cc->load(std::memory_order_relaxed);
   v.ccIn = ptr_ccIn->load(std::memory_order_relaxed);
   v.send = ptr_send->load(std::memory_order_relaxed);
+  v.muse=museMode->load(); v.iron=ironMode->load();
+  for(int i=0;i<8;++i)v.selectors[i]=selectors[i]->load();
   return v;
 }

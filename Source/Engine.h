@@ -23,6 +23,12 @@ struct Register {
     return float(random >> 8) / 16777216.f;
   }
   int bit(int n) const { return (bits >> (std::clamp(n, 1, 31) - 1)) & 1u; }
+  int source(int n) const {
+    // 0 = ground, 1..31 = register, 32..38 = clock bits, 39 = high
+    if(n<=0) return 0;
+    if(n<=31) return bit(n);
+    return n>=39?1:((pos>>(n-32))&1);
+  }
   void advance(const Controls &p) {
     if (p.freeze)
       return;
@@ -31,6 +37,10 @@ struct Register {
     if (len && pos >= len)
       reset(start);
     int fb = bit(int(p.tap1)) ^ bit(int(p.tap2)) ^ int(p.xnor);
+    if(p.muse){
+      fb=int(p.xnor);
+      for(int i=0;i<4;i++)fb^=source(int(p.selectors[i]));
+    }
     if (rand01() < p.mutation)
       fb ^= 1;
     bits = ((bits << 1) | uint32_t(fb)) & 0x7fffffff;
@@ -75,7 +85,7 @@ struct Register {
       const unsigned len=p.loop==1 ? 16 : p.loop==2 ? 31 : 64;
       pulses=1+(pulses-1)%len;
     } else if(pulses>4096) {
-      if(p.mutation==0 || p.mutation==1) {
+      if(!p.muse && (p.mutation==0 || p.mutation==1)) {
         Controls q=p;
         if(p.mutation==1) q.xnor=!p.xnor;
         bits=jump(bits|0x80000000u,pulses,q,false)&0x7fffffffu;
@@ -92,6 +102,10 @@ struct Register {
             bit(p.bit2) * int(p.binary ? 2 : p.interval2) +
             bit(p.bit3) * int(p.binary ? 4 : p.interval3) +
             bit(p.bit4) * int(p.binary ? 8 : p.interval4);
+    if(p.muse){
+      x=0;
+      for(int i=0;i<4;++i)x|=source(int(p.selectors[4+i]))<<i;
+    }
     int span = std::min(int(p.span), 12 * int(p.octaves));
     x = (x % span + span) % span;
     constexpr unsigned masks[] = {4095, 0xab5, 0x5ad, 0x4a9, 0x6ad};
@@ -167,9 +181,17 @@ struct Filter {
     energy += (std::abs(x) - energy) * std::min(1., 80. / sr);
     x = std::tanh(x * (1 + 6 * drive) / (1 + p.compression * energy) + bias) -
         std::tanh(bias);
+    // Current-limited feedback path with different positive and negative
+    // headroom. The optional voicing leaves existing patches unchanged.
+    if(p.iron){
+      double feedback=std::tanh(z1*(1.3+q)+bias)-std::tanh(bias);
+      x=std::tanh(x*(1.1+drive)+.72*q*feedback);
+      k-=.17*q;
+    }
     double v = (z1 + g * (x - z2)) / (1 + g * (g + k));
     auto integrate = [&](double &z, double diff) {
-      double u = limit * std::tanh(diff / limit);
+      double rail=p.iron?limit*(diff>0?.55+.15*bias:.38-.12*bias):limit;
+      double u = rail * std::tanh(diff / rail);
       double y = z + u;
       z = clamp(z + 2 * u, -3, 3);
       return y;
@@ -219,14 +241,14 @@ struct Engine {
                         2 * held - 1,
                         2 * cc - 1,
                         reg.bits / 1073741824. - 1,
-                        2. * reg.bit(p.bit1) - 1,
-                        2. * reg.bit(p.bit2) - 1,
-                        2. * reg.bit(p.bit3) - 1,
-                        2. * reg.bit(p.bit4) - 1,
-                        p.interval1 / 24.,
-                        p.interval2 / 24.,
-                        p.interval3 / 24.,
-                        p.interval4 / 24.};
+                        2. * (p.muse?reg.source(int(p.selectors[0])):reg.bit(p.bit1)) - 1,
+                        2. * (p.muse?reg.source(int(p.selectors[1])):reg.bit(p.bit2)) - 1,
+                        2. * (p.muse?reg.source(int(p.selectors[2])):reg.bit(p.bit3)) - 1,
+                        2. * (p.muse?reg.source(int(p.selectors[3])):reg.bit(p.bit4)) - 1,
+                        p.muse?2.*reg.source(int(p.selectors[4]))-1:p.interval1 / 24.,
+                        p.muse?2.*reg.source(int(p.selectors[5]))-1:p.interval2 / 24.,
+                        p.muse?2.*reg.source(int(p.selectors[6]))-1:p.interval3 / 24.,
+                        p.muse?2.*reg.source(int(p.selectors[7]))-1:p.interval4 / 24.};
     std::fill_n(mod, 11, 0.);
     auto route = [&](int src, int dest, double amount) {
       mod[dest] +=
