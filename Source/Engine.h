@@ -263,9 +263,10 @@ struct Engine {
     gain += (clamp(p.level + mod[8]) - gain) * std::min(1., 400 / sr);
     double raw = std::tanh(dec[5] * volume * (1 + p.velocity * (velocity - 1)) *
                            gain * 1.35);
+    raw = .85 * std::tanh(raw);
     dc = raw - last + (1 - 45 / sr) * dc;
     last = raw;
-    return .85 * std::tanh(dc);
+    return clamp(dc, -.999, .999);
   }
 };
 } // namespace sk
