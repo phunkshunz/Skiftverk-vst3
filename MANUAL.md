@@ -39,3 +39,7 @@ SEQUENCE visar åtta skjutreglar och en rad lampor för de 31 registerbitarna. W
 SYNTH samlar de två oscillatorerna, mixern, filtret och de två envelopperna. IRON aktiverar extra olinjär återkoppling och olika strömbegränsning för positiv och negativ signal i filtret. MOD / MIDI visar fyra kopplingar mellan källa, mål och djup samt MIDI-inställningar.
 
 Spela klaviaturen med musen. Den interna sekvensen gör uppehåll medan en tangent hålls nere. Släpp för att återgå till sekvensen. Tangenterna spelar den interna rösten. Bara sekvensen genererar MIDI ut.
+
+## Maskinhallen · POLY-TEL
+
+Dra i nedre högra hörnet för att skala hela panelen från 50 till 150 procent. Panelen behåller sina proportioner och anpassar startstorleken till skärmen.
