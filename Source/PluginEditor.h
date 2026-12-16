@@ -267,7 +267,7 @@ public:
       if (i >= factory::classic && (i - factory::classic) % 8 == 0)
         bank.addSectionHeading(
             factory::families[(i - factory::classic) / 8].name);
-      bank.addItem(juce::String(factory::title(i)), i + 1);
+      bank.addItem(juce::String(i+1)+"  "+juce::String(factory::title(i)), i + 1);
     }
     bank.setSelectedId(int(state.state.getProperty("factoryProgram", 0)),
                        juce::dontSendNotification);
@@ -382,7 +382,7 @@ public:
       k->s.setLookAndFeel(nullptr);
   }
 
-  void racks() {
+  void racks(juce::Graphics* graphics=nullptr) {
     struct Row {
       int count;
       const char *title;
@@ -395,6 +395,15 @@ public:
         {{4, "AMPLITUDE"}, {4, "FILTER"}, {3, "CONTROL"}},
         {{3, "MOD 1"}, {3, "MOD 2"}, {3, "MOD 3"}, {3, "MOD 4"}},
         {{2, "OUTPUT"}, {3, "MIDI"}}};
+    if(graphics) {
+      auto& g=*graphics;
+      g.setFont(juce::FontOptions(11.5f,juce::Font::bold));
+      for(int j=0;j<4 && rows[page][j].count;++j) {
+        g.setColour(ArmColours::lane(j));
+        g.drawText(rows[page][j].title,270,180+j*(rows[page][3].count?102:132),80,20,juce::Justification::centredLeft);
+      }
+      return;
+    }
     int row = 0, col = 0;
     for (auto &k : controls) {
       int pg = k->page;
@@ -431,12 +440,13 @@ public:
     strip(84, 5, 348, 633, 527, 90, 2);
   }
   void paint(juce::Graphics &g) override {
-    heading(g, "SKIFTVERK", "SHIFT REGISTER  ·  MASKINHALLEN");
+    heading(g, juce::String::fromUTF8("SKIFTVERK"), juce::String::fromUTF8("SHIFT REGISTER  ·  MASKINHALLEN"));
     frame(g, "REGISTER", "SYNTH", "CLOCK", "OUTPUT  /  MIDI");
     g.setColour(ArmColours::muted);
     g.setFont(juce::FontOptions(12.f, juce::Font::bold));
     g.drawText("CLOCK", 24, 393, 195, 18, juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(14.f));
+    racks(&g);
     auto bits = synth.lamps.load();
     for (int i = 0; i < 31; ++i) {
       g.setColour((bits >> i) & 1 ? ArmColours::cold : ArmColours::raised);
@@ -451,7 +461,7 @@ public:
                 .toUpperCase() +
             "      /      " +
             juce::String(juce::BigInteger(int(bits)).countNumberOfSetBits()) +
-            " ACTIVE BITS      /      " + juce::String(synth.peak.load(), 2) +
+            (juce::BigInteger(int(bits)).countNumberOfSetBits()==1 ? " ACTIVE BIT      /      " : " ACTIVE BITS      /      ") + juce::String(synth.peak.load(), 2) +
             " PEAK",
         275, 130, 980, 21, juce::Justification::centredLeft);
   }
