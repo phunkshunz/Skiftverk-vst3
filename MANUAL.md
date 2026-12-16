@@ -24,3 +24,8 @@ De första tolv ljuden följs av 16 klangfamiljer med åtta registerteman varder
 
 Modulationsmatrisen visar källor och destinationer i klartext. Bit 1–31 kan väljas separat. Prova att styra cutoff från Theme 1 och VCO-mix från sample and hold. Displayen visar även registret i hexadecimal form.
 Vid sökning beräknas registret från startfröet med nuvarande inställningar. Alla looplängder och fritt läge med 0 eller 100 procent mutation stöder långa hopp. I fritt läge med mellanliggande mutation begränsas rekonstruktionen till 4096 pulser.
+
+
+## Frontpanel
+
+Register och klocka ligger till vänster. Klockdelning och MIDI-utgång syns längst ned. Välj Interval, Oscillators, Filter, Envelopes eller Matrix i mittpanelen. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.

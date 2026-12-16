@@ -1,36 +1,13 @@
 #pragma once
 #include "Factory.h"
+#include "KuggePanel.h"
 #include "PluginProcessor.h"
 #include <juce_audio_utils/juce_audio_utils.h>
-class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
-                                            private juce::Timer {
+class SkiftverkPanel final : public juce::Component, private juce::Timer {
   using State = juce::AudioProcessorValueTreeState;
   SkiftverkAudioProcessor &synth;
   State &state;
-  struct Dial : juce::LookAndFeel_V4 {
-    void drawRotarySlider(juce::Graphics &g, int x, int y, int w, int h,
-                          float pos, float lo, float hi,
-                          juce::Slider &) override {
-      float r = float(juce::jmin(w, h)) * .42f, cx = x + w * .5f,
-            cy = y + h * .5f;
-      g.setColour(juce::Colour(0xff080909));
-      g.fillEllipse(cx - r, cy - r + 3, 2 * r, 2 * r);
-      g.setGradientFill(juce::ColourGradient(juce::Colour(0xff525555), cx,
-                                             cy - r, juce::Colour(0xff191b1d),
-                                             cx, cy + r, false));
-      g.fillEllipse(cx - r, cy - r, 2 * r, 2 * r);
-      juce::Path arc;
-      arc.addCentredArc(cx, cy, r + 3, r + 3, 0, lo, lo + (hi - lo) * pos,
-                        true);
-      g.setColour(juce::Colour(0xffffae50));
-      g.strokePath(arc, juce::PathStrokeType(2));
-      g.drawLine(
-          juce::Line<float>({cx, cy},
-                            juce::Point<float>(cx, cy).getPointOnCircumference(
-                                r - 2, lo + (hi - lo) * pos)),
-          2);
-    }
-  } dial;
+  ArmLnF dial;
   struct Control {
     int page;
     juce::Slider s;
@@ -51,7 +28,7 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
 
   juce::TextButton save{"SAVE"}, open{"LOAD"};
   std::unique_ptr<juce::FileChooser> chooser;
-  int page = 0;
+  int page = 1;
   void set(juce::String key, float value) {
     if (auto *p = state.getParameter(key)) {
       p->beginChangeGesture();
@@ -73,15 +50,15 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
             float step) {
     auto &k = *controls.emplace_back(std::make_unique<Control>());
     k.page = i;
-    k.s.setLookAndFeel(&dial);
+    configureDial(k.s, k.label);
     k.s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-    k.s.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 84, 20);
+
     k.s.setRange(a, b, step);
     k.s.setColour(juce::Slider::textBoxOutlineColourId,
                   juce::Colours::transparentBlack);
-    k.label.setText(name, juce::dontSendNotification);
+
     k.label.setJustificationType(juce::Justification::centred);
-    k.label.setColour(juce::Label::textColourId, juce::Colour(0xfff1debe));
+    k.label.setText(name.toUpperCase(), juce::dontSendNotification);
     addChildComponent(k.s);
     addChildComponent(k.label);
     k.link = std::make_unique<State::SliderAttachment>(state, key, k.s);
@@ -156,8 +133,7 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
     chooser->launchAsync(
         (write ? F::saveMode | F::warnAboutOverwriting : F::openMode) |
             F::canSelectFiles,
-        [safe =
-             juce::Component::SafePointer<SkiftverkAudioProcessorEditor>(this),
+        [safe = juce::Component::SafePointer<SkiftverkPanel>(this),
          write](const juce::FileChooser &f) {
           if (!safe || f.getResult() == juce::File{})
             return;
@@ -184,8 +160,8 @@ class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor,
   void timerCallback() override { repaint(0, 98, getWidth(), 66); }
 
 public:
-  explicit SkiftverkAudioProcessorEditor(SkiftverkAudioProcessor &p)
-      : AudioProcessorEditor(p), synth(p), state(p.parameters) {
+  explicit SkiftverkPanel(SkiftverkAudioProcessor &p)
+      : synth(p), state(p.parameters) {
     tab("REGISTER");
     knob(0, "seed", "Seed", 1.0f, 65535.0f, 1.0f);
     knob(0, "tap1", "Tap A", 1.0f, 31.0f, 1.0f);
@@ -395,35 +371,79 @@ public:
       set("send", values.send);
       state.state.setProperty("factoryProgram", bank.getSelectedId(), nullptr);
     };
-    setResizable(true, true);
-    setResizeLimits(940, 680, 1800, 1280);
-    setSize(1060, 760);
+    setLookAndFeel(&dial);
+    setSize(1290, 780);
     startTimerHz(25);
   }
-  ~SkiftverkAudioProcessorEditor() override {
+  ~SkiftverkPanel() override {
+    stopTimer();
+    setLookAndFeel(nullptr);
     for (auto &k : controls)
       k->s.setLookAndFeel(nullptr);
   }
-  void paint(juce::Graphics &g) override {
-    int w = getWidth();
-    g.fillAll(juce::Colour(0xff17191b));
-    for (int i = 0; i < 18; i++) {
-      g.setColour(juce::Colour(i % 4 == 0 ? 0xff513021 : 0xff78472c));
-      g.drawVerticalLine(i, 0, float(getHeight()));
-      g.drawVerticalLine(w - i - 1, 0, float(getHeight()));
+
+  void racks() {
+    struct Row {
+      int count;
+      const char *title;
+    };
+    static const Row rows[][4] = {
+        {{5, "REGISTER"}, {4, "STATE"}, {6, "CLOCK"}},
+        {{4, "THEME"}, {5, "INTERVAL"}, {5, "SCALE"}, {4, "GATE"}},
+        {{8, "VCO 1"}, {8, "VCO 2"}, {4, "MIX"}},
+        {{4, "FILTER"}, {4, "RESPONSE"}},
+        {{4, "AMPLITUDE"}, {4, "FILTER"}, {3, "CONTROL"}},
+        {{3, "MOD 1"}, {3, "MOD 2"}, {3, "MOD 3"}, {3, "MOD 4"}},
+        {{2, "OUTPUT"}, {3, "MIDI"}}};
+    int row = 0, col = 0;
+    for (auto &k : controls) {
+      int pg = k->page;
+      bool visible = pg == 0 || pg == 6 || pg == page;
+      k->s.setVisible(visible);
+      k->label.setVisible(visible);
+      if (!visible)
+        continue;
+      if (pg == 0 || pg == 6)
+        continue;
+      int count = rows[page][row].count;
+      int pitch = juce::jmin(160, 888 / count);
+      int y = 156 + row * (rows[page][3].count ? 102 : 132);
+      putDial(k->s, k->label,
+              {350 + (888 - count * pitch) / 2 + col * pitch, y, pitch, 94},
+              row);
+      if (++col == count) {
+        col = 0;
+        ++row;
+      }
     }
-    g.setColour(juce::Colour(0xfff6dfb9));
-    g.setFont(juce::FontOptions(26.f, juce::Font::bold));
-    g.drawText("SKIFTVERK", 36, 9, 260, 36, juce::Justification::centredLeft);
+    auto strip = [&](int first, int n, int x, int y, int width, int h,
+                     int colour) {
+      for (int i = 0; i < n; ++i) {
+        auto &k = *controls.at(size_t(first + i));
+        putDial(k.s, k.label, {x + i * width / n, y, width / n, h}, colour);
+      }
+    };
+    strip(0, 3, 18, 90, 226, 86, 0);
+    strip(3, 3, 18, 191, 226, 84, 1);
+    strip(6, 3, 18, 292, 226, 84, 2);
+    strip(9, 2, 18, 422, 226, 95, 0);
+    strip(11, 4, 16, 633, 312, 87, 1);
+    strip(84, 5, 348, 633, 527, 90, 2);
+  }
+  void paint(juce::Graphics &g) override {
+    heading(g, "SKIFTVERK", "SHIFT REGISTER  ·  MASKINHALLEN");
+    frame(g, "REGISTER", "SYNTH", "CLOCK", "OUTPUT  /  MIDI");
+    g.setColour(ArmColours::muted);
+    g.setFont(juce::FontOptions(12.f, juce::Font::bold));
+    g.drawText("CLOCK", 24, 393, 195, 18, juce::Justification::centredLeft);
     g.setFont(juce::FontOptions(14.f));
     auto bits = synth.lamps.load();
     for (int i = 0; i < 31; ++i) {
-      g.setColour(juce::Colour((bits >> i) & 1 ? 0xffffa542 : 0xff493428));
-      g.fillRoundedRectangle(float(32 + i * (w - 64) / 31), 104,
-                             float((w - 64) / 31 - 5), 16, 3);
+      g.setColour((bits >> i) & 1 ? ArmColours::cold : ArmColours::raised);
+      g.fillRoundedRectangle(float(274 + i * 32), 104, float(32 - 5), 16, 3);
     }
-    g.setColour(juce::Colour(0xffffb550));
-    g.fillRect(32, 128, int((w - 64) * synth.peak.load()), 4);
+    g.setColour(ArmColours::text);
+    g.fillRect(274, 125, int(987 * synth.peak.load()), 4);
     g.drawText(
         "REGISTER   " +
             juce::String::toHexString(int(bits))
@@ -433,40 +453,36 @@ public:
             juce::String(juce::BigInteger(int(bits)).countNumberOfSetBits()) +
             " ACTIVE BITS      /      " + juce::String(synth.peak.load(), 2) +
             " PEAK",
-        32, 135, w - 64, 21, juce::Justification::centredLeft);
+        275, 130, 980, 21, juce::Justification::centredLeft);
   }
   void resized() override {
-    int w = getWidth();
-    prev.setBounds(w - 542, 10, 32, 32);
-    bank.setBounds(w - 506, 10, 270, 32);
-    next.setBounds(w - 232, 10, 32, 32);
-    save.setBounds(w - 192, 10, 78, 32);
-    open.setBounds(w - 108, 10, 78, 32);
-    int tw = (w - 60) / tabs.size();
-    for (int i = 0; i < tabs.size(); i++) {
-      tabs[i]->setBounds(30 + i * tw, 54, tw - 4, 34);
-      tabs[i]->setColour(juce::TextButton::buttonColourId,
-                         juce::Colour(i == page ? 0xff994913 : 0xff34383a));
+    presets(prev, bank, next, save, open);
+    for (int i = 0; i < tabs.size(); ++i) {
+      tabs[i]->setVisible(i > 0 && i < 6);
+      if (i > 0 && i < 6)
+        tabs[i]->setBounds(350 + (i - 1) * 182, 64, 178, 28);
+      tabs[i]->setToggleState(i == page, juce::dontSendNotification);
     }
-    int count = 0;
-    for (auto &k : controls)
-      if (k->page == page || k->page == -1)
-        ++count;
-    int cols = juce::jmin(8, juce::jmax(5, (count + 3) / 4)),
-        cw = (w - 60) / cols,
-        ch = juce::jmin(166, (getHeight() - 175) /
-                                 juce::jmax(1, (count + cols - 1) / cols)),
-        j = 0;
-    for (auto &k : controls) {
-      bool on = k->page == page || k->page == -1;
-      k->label.setVisible(on);
-      k->s.setVisible(on);
-      if (on) {
-        int x = 30 + j % cols * cw, y = 165 + j / cols * ch;
-        k->label.setBounds(x, y, cw, 22);
-        k->s.setBounds(x, y + 22, cw, ch - 26);
-        ++j;
-      }
-    }
+    racks();
+  }
+};
+
+class SkiftverkAudioProcessorEditor final : public juce::AudioProcessorEditor {
+  SkiftverkPanel panel;
+
+public:
+  explicit SkiftverkAudioProcessorEditor(SkiftverkAudioProcessor &p)
+      : AudioProcessorEditor(p), panel(p) {
+    addAndMakeVisible(panel);
+    setResizable(true, true);
+    setResizeLimits(645, 390, 1935, 1170);
+    if (auto *c = getConstrainer())
+      c->setFixedAspectRatio(1290.0 / 780.0);
+    setSize(1290, 780);
+  }
+  void resized() override {
+    float scale = juce::jmin(getWidth() / 1290.f, getHeight() / 780.f);
+    if (scale > 0)
+      panel.setTransform(juce::AffineTransform::scale(scale));
   }
 };

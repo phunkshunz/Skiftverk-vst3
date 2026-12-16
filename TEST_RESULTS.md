@@ -20,3 +20,6 @@ Ingen Bitwig Studio på Intel MacBook Pro med 16 GB och macOS Sonoma finns tillg
 
 140 olika signaler med ändliga värden och hörbar signalenergi i motorprovet. Varje test spelade 16 registerpulser med en förkortad testklocka. Testet finns i tests/Factory.cpp.
 DC.cpp testar Tunnel Seq / Anchor. Vid 48 kHz under tio sekunder sjönk absolut medelvärde från 0,013715 till 0,00012627. Högsta absoluta medelvärdet bland 140 program efter korrigering var 0,000367 avrundat uppåt.
+
+
+PanelSnapshot kontrollerar synliga komponenters gränser och skalning vid 50, 100 och 150 procent. Se GitHub Actions för resultat och panelbilder. Interaktiva DAW-tester återstår.

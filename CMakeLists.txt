@@ -44,3 +44,9 @@ target_link_libraries(SKIFTVERK PRIVATE
          juce::juce_recommended_warning_flags)
 
 # CI: macOS Intel x86_64 VST3 validation is handled by .github/workflows/build-macos-intel.yml
+
+# Exercise the real JUCE editor without a DAW.
+add_executable(PanelSnapshot EXCLUDE_FROM_ALL Source/PanelSnapshot.cpp)
+target_include_directories(PanelSnapshot PRIVATE $<TARGET_PROPERTY:SKIFTVERK,INCLUDE_DIRECTORIES>)
+target_compile_definitions(PanelSnapshot PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1)
+target_link_libraries(PanelSnapshot PRIVATE SKIFTVERK)
