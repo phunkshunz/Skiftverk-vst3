@@ -2,7 +2,7 @@
 
 ## Lokalt genomfört
 
-Engine.cpp jämför återkoppling och loopar vid längd 16, 31 och 64. Fyra samplingsfrekvenser provades med höga FM-, resonans- och drivevärden. Music.cpp provar intervall, temabitar, skalsteg, Freeze, determinism med mutation och att bias och slew tillsammans ändrar signalen. 89 parameter-ID:n har både editorbindning och läsare. Det saknas mätning av aliasing, självoscillation och långa hopp i transporten. Fri registerposition rekonstrueras endast inom 4096 steg vid sökning.
+Engine.cpp jämför återkoppling och loopar vid längd 16, 31 och 64. Fyra samplingsfrekvenser provades med höga FM-, resonans- och drivevärden. Music.cpp provar intervall, temabitar, skalsteg, Freeze, determinism med mutation och att bias och slew tillsammans ändrar signalen. 89 parameter-ID:n har både editorbindning och läsare. Seek.cpp jämför hopp med stegvis körning till 123456 pulser. Lokalt godkänt. Aliasing och självoscillation återstår att mäta.
 
 De separata testen i tests/*.cpp kördes med C++17 och UBSan inklusive kontroll av konvertering från flyttal till heltal. Samtliga avslutades utan rapporterat fel. Syntaxen för JUCE-koden kontrollerades utan att bygga ett plugin för annan plattform.
 

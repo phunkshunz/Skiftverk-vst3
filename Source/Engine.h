@@ -36,6 +36,57 @@ struct Register {
     bits = ((bits << 1) | uint32_t(fb)) & 0x7fffffff;
     pos = (pos + 1) % 100000000;
   }
+  // Exponentiate the affine register and xorshift transitions over GF(2).
+  // Bit 31 carries the constant term of XNOR.
+  static uint32_t jump(uint32_t state, uint64_t count, const Controls &p, bool rng) {
+    using Map = std::array<uint32_t,32>;
+    Map columns{};
+    for (unsigned j=0;j<32;++j) {
+      uint32_t x=1u<<j;
+      if (rng) {
+        x ^= x<<13; x ^= x>>17; x ^= x<<5;
+        columns[j]=x;
+      } else {
+        Register r;
+        r.bits=x;
+        auto feedback=r.bit(int(p.tap1)) ^ r.bit(int(p.tap2)) ^
+                      (int(p.xnor) & int(x>>31));
+        columns[j]=(x&0x80000000u) | ((x<<1)&0x7fffffffu) | uint32_t(feedback);
+      }
+    }
+    auto apply=[&](uint32_t x) {
+      uint32_t out=0;
+      for(unsigned j=0;x;++j,x>>=1)
+        if(x&1) out ^= columns[j];
+      return out;
+    };
+    for(;count;count>>=1) {
+      if(count&1) state=apply(state);
+      if(count==1) break;
+      Map next{};
+      for(unsigned i=0;i<32;++i) next[i]=apply(columns[i]);
+      columns=next;
+    }
+    return state;
+  }
+  void seekFromReset(uint64_t pulses, const Controls &p) {
+    if(p.freeze || !pulses) return;
+    if(p.loop) {
+      const unsigned len=p.loop==1 ? 16 : p.loop==2 ? 31 : 64;
+      pulses=1+(pulses-1)%len;
+    } else if(pulses>4096) {
+      if(p.mutation==0 || p.mutation==1) {
+        Controls q=p;
+        if(p.mutation==1) q.xnor=!p.xnor;
+        bits=jump(bits|0x80000000u,pulses,q,false)&0x7fffffffu;
+        random=jump(random,pulses,p,true);
+        pos=int(pulses%100000000);
+        return;
+      }
+      pulses=1+(pulses-1)%4096;
+    }
+    for(uint64_t i=0;i<pulses;++i) advance(p);
+  }
   int note(const Controls &p) const {
     int x = bit(p.bit1) * int(p.binary ? 1 : p.interval1) +
             bit(p.bit2) * int(p.binary ? 2 : p.interval2) +

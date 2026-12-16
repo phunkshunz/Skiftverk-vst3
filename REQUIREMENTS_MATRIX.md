@@ -314,3 +314,4 @@
 | Slutkrav · En enkel oscillator, en slumpmässig tonhöjdsgenerator och ett grundläggande lågpassfilter är inte en godkänd implementation. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | Slutkrav · Genomför hela specifikationen enligt MASTER DEVELOPMENT ORDER. | MANUAL.md | Öppen | Helhetsbedömning | Ej godkänd | Fullständig jämförelse och lyssning i värd återstår |
 | Utökad fabriksbank med 140 program | Source/Factory.h | Implementerad | tests/Factory.cpp | 140 olika signaler med ändliga värden och hörbar signalenergi i motorprovet. Varje test spelade 16 registerpulser med en förkortad testklocka. | Lyssningsprov i Bitwig saknas |
+| Transporthopp | Source/Engine.h, Source/PluginProcessor.cpp | Delvis | tests/Seek.cpp | Godkänt för loopar och deterministiska hopp | Fri slumpmutation begränsad till 4096 pulser |

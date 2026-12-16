@@ -420,11 +420,7 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       phase = sk::wrap(pos);
       if (phase < 1e-6)
         phase = 1;
-      int len = p.loop == 1 ? 16 : p.loop == 2 ? 31 : p.loop == 3 ? 64 : 4096;
-      int skip =
-          int(std::fmod(std::max(0., std::ceil(pos - 1e-6)), double(len)));
-      for (int i = 0; i < skip; i++)
-        engine.reg.advance(p);
+      engine.reg.seekFromReset(uint64_t(std::clamp(std::ceil(pos - 1e-6),0.,1.e15)),p);
     }
     lastSeed = p.seed;
     resetEdge = p.reset;
