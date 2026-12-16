@@ -29,3 +29,5 @@ Vid sökning beräknas registret från startfröet med nuvarande inställningar.
 ## Frontpanel
 
 Register och klocka ligger till vänster. Klockdelning och MIDI-utgång syns längst ned. Välj Interval, Oscillators, Filter, Envelopes eller Matrix i mittpanelen. Presetbanken ligger nere till höger. Dra hörnet för att skala hela panelen från 50 till 150 procent.
+
+OUT L visar ljudet på vänster huvudutgång under cirka 48 ms. LFO visar oscillatorn som matar modulationsmatrisen före tilldelning. Den gröna kurvan visar cirka två sekunder. Kurvorna står still när värden inte skickar ljudblock.

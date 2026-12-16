@@ -180,6 +180,7 @@ struct Filter {
   }
 };
 struct Engine {
+  float monitorLfo=0;
   Register reg;
   VCO a, b;
   Filter filter;
@@ -208,6 +209,7 @@ struct Engine {
            volume = amp.run(p.a1, p.d1, p.s1, sr);
     noise = 1664525u * noise + 1013904223u;
     double white = noise / 2147483648. - 1;
+    monitorLfo=float(lfo);
     double sources[] = {0,
                         lfo,
                         2 * e - 1,

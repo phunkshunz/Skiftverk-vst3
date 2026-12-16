@@ -1,4 +1,5 @@
 #pragma once
+#include "LiveScope.h"
 #include "Engine.h"
 #include <JuceHeader.h>
 
@@ -33,6 +34,7 @@ public:
 
   Controls readControls() const;
   std::atomic<uint32_t> lamps{1};
+  LiveScope scope;
   std::atomic<float> peak{0};
 
 private:

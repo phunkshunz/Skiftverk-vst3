@@ -23,3 +23,5 @@ DC.cpp testar Tunnel Seq / Anchor. Vid 48 kHz under tio sekunder sjönk absolut 
 
 
 PanelSnapshot kontrollerar synliga komponenters gränser och skalning vid 50, 100 och 150 procent. Se GitHub Actions för resultat och panelbilder. Interaktiva DAW-tester återstår.
+
+Scope.cpp testar toppar, tystnad och ringbuffert vid fyra samplingsfrekvenser. PanelSnapshot matar processorn med testsignal och läser historiken.

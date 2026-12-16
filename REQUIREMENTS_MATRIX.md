@@ -317,3 +317,4 @@
 | Transporthopp | Source/Engine.h, Source/PluginProcessor.cpp | Delvis | tests/Seek.cpp | Godkänt för loopar och deterministiska hopp | Fri slumpmutation begränsad till 4096 pulser |
 | Likspänning i utgången | Source/Engine.h | Implementerat | tests/DC.cpp | Godkänt vid 48 kHz | Lyssning återstår |
 | KUGGE-layout | Source/KuggePanel.h, Source/PluginEditor.h | Implementerat | Source/PanelSnapshot.cpp | Se byggloggen | Visuell kontroll i Bitwig återstår |
+| Ljud och modulation i realtid | Source/LiveScope.h, PluginProcessor.cpp, PluginEditor.h | Implementerat | tests/Scope.cpp, PanelSnapshot | Se Mac-logg | DAW-test återstår |

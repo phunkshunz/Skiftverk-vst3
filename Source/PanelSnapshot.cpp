@@ -4,6 +4,7 @@
 int main() {
   juce::ScopedJuceInitialiser_GUI gui;
   auto processor = std::make_unique<SkiftverkAudioProcessor>();
+  processor->setRateAndBufferSizeDetails(48000, 512);
   processor->prepareToPlay(48000, 512);
   std::unique_ptr<juce::AudioProcessorEditor> editor(processor->createEditor());
   if (!editor)
@@ -26,6 +27,22 @@ int main() {
         }
     if (!found)
       return 3;
+    // Only the test executable supplies input. Curves use the production DSP.
+    juce::AudioBuffer<float> audio(
+        std::max(processor->getTotalNumInputChannels(),
+                 processor->getTotalNumOutputChannels()),
+        512);
+    juce::MidiBuffer midi;
+    for (int block = 0; block < 192; ++block) {
+      audio.clear();
+      midi.clear();
+      if (block % 24 == 0 || block == 189)
+        midi.addEvent(juce::MidiMessage::noteOn(1, 45, 0.9f), 0);
+      processor->processBlock(audio, midi);
+    }
+    auto &history = processor->scope;
+    if (!history.audio.head.load() || !history.control.head.load())
+      return 7;
     int knobs = 0;
     for (auto *c : panel->getChildren())
       if (c->isVisible()) {

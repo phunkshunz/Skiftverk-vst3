@@ -157,7 +157,10 @@ class SkiftverkPanel final : public juce::Component, private juce::Timer {
               "Preset file error");
         });
   }
-  void timerCallback() override { repaint(0, 98, getWidth(), 66); }
+  void timerCallback() override {
+    repaint(505, 5, 765, 42);
+    repaint(0, 98, getWidth(), 66);
+  }
 
 public:
   explicit SkiftverkPanel(SkiftverkAudioProcessor &p)
@@ -267,7 +270,8 @@ public:
       if (i >= factory::classic && (i - factory::classic) % 8 == 0)
         bank.addSectionHeading(
             factory::families[(i - factory::classic) / 8].name);
-      bank.addItem(juce::String(i+1)+"  "+juce::String(factory::title(i)), i + 1);
+      bank.addItem(juce::String(i + 1) + "  " + juce::String(factory::title(i)),
+                   i + 1);
     }
     bank.setSelectedId(int(state.state.getProperty("factoryProgram", 0)),
                        juce::dontSendNotification);
@@ -382,7 +386,7 @@ public:
       k->s.setLookAndFeel(nullptr);
   }
 
-  void racks(juce::Graphics* graphics=nullptr) {
+  void racks(juce::Graphics *graphics = nullptr) {
     struct Row {
       int count;
       const char *title;
@@ -395,12 +399,14 @@ public:
         {{4, "AMPLITUDE"}, {4, "FILTER"}, {3, "CONTROL"}},
         {{3, "MOD 1"}, {3, "MOD 2"}, {3, "MOD 3"}, {3, "MOD 4"}},
         {{2, "OUTPUT"}, {3, "MIDI"}}};
-    if(graphics) {
-      auto& g=*graphics;
-      g.setFont(juce::FontOptions(11.5f,juce::Font::bold));
-      for(int j=0;j<4 && rows[page][j].count;++j) {
+    if (graphics) {
+      auto &g = *graphics;
+      g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+      for (int j = 0; j < 4 && rows[page][j].count; ++j) {
         g.setColour(ArmColours::lane(j));
-        g.drawText(rows[page][j].title,270,180+j*(rows[page][3].count?102:132),80,20,juce::Justification::centredLeft);
+        g.drawText(rows[page][j].title, 270,
+                   180 + j * (rows[page][3].count ? 102 : 132), 80, 20,
+                   juce::Justification::centredLeft);
       }
       return;
     }
@@ -440,7 +446,10 @@ public:
     strip(84, 5, 348, 633, 527, 90, 2);
   }
   void paint(juce::Graphics &g) override {
-    heading(g, juce::String::fromUTF8("SKIFTVERK"), juce::String::fromUTF8("SHIFT REGISTER  ·  MASKINHALLEN"));
+    heading(g, juce::String::fromUTF8("SKIFTVERK"),
+            juce::String::fromUTF8("SHIFT REGISTER  ·  MASKINHALLEN"));
+    drawTrace(g, synth.scope.audio, 506, "OUT L", ArmColours::sodium);
+    drawTrace(g, synth.scope.control, 893, "LFO", ArmColours::cold, false);
     frame(g, "REGISTER", "SYNTH", "CLOCK", "OUTPUT  /  MIDI");
     g.setColour(ArmColours::muted);
     g.setFont(juce::FontOptions(12.f, juce::Font::bold));
@@ -461,8 +470,10 @@ public:
                 .toUpperCase() +
             "      /      " +
             juce::String(juce::BigInteger(int(bits)).countNumberOfSetBits()) +
-            (juce::BigInteger(int(bits)).countNumberOfSetBits()==1 ? " ACTIVE BIT      /      " : " ACTIVE BITS      /      ") + juce::String(synth.peak.load(), 2) +
-            " PEAK",
+            (juce::BigInteger(int(bits)).countNumberOfSetBits() == 1
+                 ? " ACTIVE BIT      /      "
+                 : " ACTIVE BITS      /      ") +
+            juce::String(synth.peak.load(), 2) + " PEAK",
         275, 130, 980, 21, juce::Justification::centredLeft);
   }
   void resized() override {

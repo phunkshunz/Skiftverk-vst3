@@ -361,6 +361,7 @@ SkiftverkAudioProcessor::createParameterLayout() {
 }
 
 void SkiftverkAudioProcessor::prepareToPlay(double sr, int block) {
+  scope.prepare(sr);
   engine = {};
   engine.sr = sr;
   engine.reg.reset(uint32_t(readControls().seed));
@@ -493,6 +494,8 @@ void SkiftverkAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer,
       }
     }
     float sample = float(engine.run(p));
+    scope.audio.push(sample);
+    scope.control.push(engine.monitorLfo);
     meter = std::max(meter, std::abs(sample));
     for (int c = 0; c < buffer.getNumChannels(); c++)
       buffer.setSample(c, i, sample);
