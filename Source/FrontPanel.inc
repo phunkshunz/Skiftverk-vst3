@@ -269,7 +269,7 @@ void paint(juce::Graphics &g) override {
   drawPanel(g, {12, 648, 1266, 120}, {});
   for (int j = 0; j < 28; j++) {
     int x = 24 + j * 41;
-    g.setColour(active == whiteKey(j) ? sodium : concrete);
+    g.setColour(active == whiteKey(j) ? sodium : tema::paperHi);
     g.fillRoundedRectangle(float(x), 658, 39, 98, 3);
     if (j % 7 == 0)
       txt(juce::MidiMessage::getMidiNoteName(whiteKey(j), true, true, 4), x,
