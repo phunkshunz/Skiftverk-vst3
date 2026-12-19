@@ -271,6 +271,8 @@ void paint(juce::Graphics &g) override {
     int x = 24 + j * 41;
     g.setColour(active == whiteKey(j) ? sodium : tema::paperHi);
     g.fillRoundedRectangle(float(x), 658, 39, 98, 3);
+    g.setColour(ArmColours::line2);
+    g.drawRoundedRectangle(float(x) + .5f, 658.5f, 38, 97, 3, 1);
     if (j % 7 == 0)
       txt(juce::MidiMessage::getMidiNoteName(whiteKey(j), true, true, 4), x,
           732, 39, ground, 11);
